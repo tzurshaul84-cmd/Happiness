@@ -939,6 +939,62 @@ el('loc-btn').addEventListener('click',function(){
 });
 
 // AUTH
+// ONBOARDING
+var OB_KEY='whi-ob-v3';var obStep=0;
+function startOB(){obStep=0;renderOB();el('onboard').classList.add('on');}
+function renderOB(){
+  if(obStep===0){
+    if(typeof window.obPickerLang==='undefined')window.obPickerLang=currentLang||'en';
+    var langData=[
+      {k:'he',f:'🇮🇱',n:'עברית'},
+      {k:'en',f:'🇺🇸',n:'English'},
+      {k:'ar',f:'🇸🇦',n:'العربية'},
+      {k:'ru',f:'🇷🇺',n:'Русский'},
+      {k:'es',f:'🇪🇸',n:'Español'},
+      {k:'pt',f:'🇧🇷',n:'Português'},
+      {k:'fr',f:'🇫🇷',n:'Français'},
+      {k:'de',f:'🇩🇪',n:'Deutsch'},
+      {k:'it',f:'🇮🇹',n:'Italiano'},
+      {k:'hi',f:'🇮🇳',n:'हिन्दी'},
+      {k:'zh',f:'🇨🇳',n:'中文'},
+      {k:'ja',f:'🇯🇵',n:'日本語'},
+      {k:'nl',f:'🇳🇱',n:'Nederlands'},
+      {k:'ptpt',f:'🇵🇹',n:'Português (PT)'},
+      {k:'sv',f:'🇸🇪',n:'Svenska'},
+      {k:'da',f:'🇩🇰',n:'Dansk'}
+    ];
+    el('ob-body').innerHTML='<div class="ob-icon">🌍</div><div class="ob-title">Choose your language</div><div id="lang-grid" style="display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:16px"></div>';
+    var grid=document.getElementById('lang-grid');
+    langData.forEach(function(d){
+      var _pl=window.obPickerLang||'en';
+      var bg=d.k===_pl?'#667eea':'#1a1a35';
+      var bc=d.k===_pl?'#667eea':'#2a2a4a';
+      var btn=document.createElement('button');
+      btn.style.cssText='background:'+bg+';border:2px solid '+bc+';color:#fff;border-radius:12px;padding:10px 14px;font-size:14px;cursor:pointer;margin:4px';
+      btn.textContent=d.f+' '+d.n;
+      btn.addEventListener('click',function(){window.setLangOB(d.k);});
+      grid.appendChild(btn);
+    });
+    el('ob-dots').innerHTML='';
+    el('ob-next').textContent='Continue →';
+    el('ob-skip').style.display='none';
+    return;
+  }
+  var s=OB[obStep-1];var L=currentLang;
+  var td=(s[L]||s.en).t,tx=(s[L]||s.en).s.replace(/\n/g,'<br>');
+  el('ob-body').innerHTML='<div class="ob-icon">'+s.icon+'</div><div class="ob-title">'+td+'</div><div class="ob-text">'+tx+'</div>';
+  var dots='';OB.forEach(function(_,i){dots+='<div class="ob-dot'+(i===obStep-1?' on':'')+'"></div>';});
+  el('ob-dots').innerHTML=dots;
+  var last=obStep===OB.length;
+  var nextLabels={he:'✓ הבנתי!',en:'✓ Got it!',ar:'✓ فهمت!',ru:'✓ Понял!',es:'✓ Entendido!',pt:'✓ Entendi!',fr:'✓ Compris!',de:'✓ Verstanden!',it:'✓ Capito!',hi:'✓ समझ गया!',zh:'✓ 明白了!',ja:'✓ わかった!',nl:'✓ Begrepen!',ptpt:'✓ Percebi!',sv:'✓ Förstått!',da:'✓ Forstået!'};
+  var contLabels={he:'הבא ←',en:'Next →',ar:'التالي →',ru:'Далее →',es:'Siguiente →',pt:'Próximo →',fr:'Suivant →',de:'Weiter →',it:'Avanti →',hi:'अगला →',zh:'下一个 →',ja:'次へ →',nl:'Volgende →',ptpt:'Próximo →',sv:'Nästa →',da:'Næste →'};
+  el('ob-next').textContent=last?(nextLabels[currentLang]||'✓ Got it!'):(contLabels[currentLang]||'Next →');
+  el('ob-skip').style.display=last?'none':'block';
+}
+window.setLangOB=function(lang){currentLang=lang;window.obPickerLang=lang;localStorage.setItem('whi-lang',lang);applyLang(lang);renderOB();};
+el('ob-next').addEventListener('click',function(){if(obStep<OB.length){obStep++;renderOB();}else{localStorage.setItem(OB_KEY,'1');el('onboard').classList.remove('on');}});
+el('ob-skip').addEventListener('click',function(){localStorage.setItem(OB_KEY,'1');el('onboard').classList.remove('on');});
+
 function showLogin(){el('s-login').style.display='block';el('s-profile').style.display='none';el('s-app').style.display='none';el('main-nav').style.display='none';}
 function showProfile(){el('s-login').style.display='none';el('s-profile').style.display='block';el('s-app').style.display='none';el('main-nav').style.display='none';setTimeout(initCityAC,100);}
 var _appInitialized = false;
