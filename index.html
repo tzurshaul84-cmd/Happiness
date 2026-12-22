@@ -405,7 +405,44 @@ if('serviceWorker' in navigator){
       .catch(function(e){console.warn('[SW] failed:',e);});
   });
 }
-</script></head>
+</script>
+<style id="today-design">
+/* Today screen */
+#s-today .lbl{color:#aab0dd;font-size:12px}
+#s-today .mood-card{padding:22px 18px 16px;background:linear-gradient(180deg,#191a38,#11122a)}
+#s-today .mood-card>div:first-child{flex-direction:column;gap:12px;text-align:center}
+#s-today .mood-card #slabel{font-size:24px!important}
+#s-today .rring{width:172px;height:172px}
+#s-today .rring svg{width:100%;height:100%}
+#s-today .rring-c #snum{font-size:54px!important}
+#s-today .rring-c #semoji{font-size:30px!important;margin-top:4px}
+#s-today input[type=range]{height:10px;border-radius:5px;margin:14px 0 10px}
+#s-today input[type=range]::-webkit-slider-thumb{width:32px;height:32px}
+#s-today .rmarks{color:#9095c4;font-size:12px}
+#s-today textarea::placeholder{color:#7a7fae}
+#s-today .uzone{padding:0!important;border:none!important;background:none!important;box-shadow:none!important}
+#s-today .uzone>div:first-child,#s-today #uzone-txt{display:none}
+#s-today #share-today-btn{align-self:center;margin-top:0!important}
+</style>
+<style id="today-dial">
+#s-today .rring{display:none}
+#s-today .rmarks{display:none}
+#s-today #srange{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none;margin:0}
+#s-today .mood-card{position:relative;overflow:hidden;padding:14px 14px 0}
+#s-today .mood-card>div:first-child{gap:2px!important;margin-bottom:6px!important}
+#s-today #dial{margin-bottom:-14px}
+#dial{position:relative;width:100%;max-width:258px;margin:0 auto;direction:ltr;user-select:none;-webkit-user-select:none}
+#dial svg{display:block;width:100%;height:auto;overflow:visible;cursor:grab}
+#dial-glow{position:absolute;inset:18%;border-radius:50%;filter:blur(38px);opacity:.28;transition:background .3s;pointer-events:none}
+#dial-mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
+#dial-emoji{font-size:46px;line-height:1.1}
+#dial-num{font-size:56px;font-weight:900;line-height:1}
+#dial.drag #dial-emoji{transform:scale(1.18)}
+#dial-emoji{transition:transform .15s}
+#srange:focus-visible~#dial svg{outline:2px solid #fff;border-radius:50%}
+</style>
+
+</head>
 <body>
 <div id="app-bg"><div id="bg-orb1"></div><div id="bg-orb2"></div><div id="bg-orb3"></div></div>
 <div class="stars" id="stars"></div>
@@ -620,14 +657,14 @@ if('serviceWorker' in navigator){
       </div>
     </div>
 
-    <div class="card">
+    <div class="card mood-card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
         <div>
           <span class="lbl" id="lbl-score">ציון היום</span>
           <div id="slabel" style="font-size:18px;font-weight:900;color:#00d4ff">יום טוב!</div>
         </div>
         <div class="rring">
-          <svg width="100" height="100">
+          <svg viewBox="0 0 100 100">
             <circle cx="50" cy="50" r="42" fill="none" stroke="#1a1a35" stroke-width="8"/>
             <circle id="rarc" cx="50" cy="50" r="42" fill="none" stroke="#00d4ff" stroke-width="8" stroke-linecap="round"/>
           </svg>
@@ -664,11 +701,12 @@ if('serviceWorker' in navigator){
     </div>
 
 
+    
+    <button class="sbtn" id="savebtn" style="background:linear-gradient(135deg,#00d4ff,#0088cc);color:#000"><span id="savebtn-txt">💾 שמור את היום</span></button>
     <button id="share-today-btn" style="background:none;border:none;color:#25D366;font-size:13px;font-weight:700;cursor:pointer;padding:4px 0;display:flex;align-items:center;gap:6px;margin-top:-4px">
       <span style="background:#25D366;border-radius:50%;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-size:14px">💬</span>
       <span id="share-btn-txt">שתף ב-WhatsApp ↗</span>
     </button>
-    <button class="sbtn" id="savebtn" style="background:linear-gradient(135deg,#00d4ff,#0088cc);color:#000"><span id="savebtn-txt">💾 שמור את היום</span></button>
 
 
 
@@ -5295,6 +5333,67 @@ function renderGallery_OLD_DISABLED(){
 }
 
 </script>
+<script id="today-dial-js">
+(function(){
+  var range=document.getElementById('srange'),num=document.getElementById('snum');
+  if(!range||!num)return;
+  range.setAttribute('aria-label','Mood 0-100');
+  var NS='http://www.w3.org/2000/svg',C=150,R=122,A0=135,SW=270,N=60;
+  function pt(a){var r=a*Math.PI/180;return [C+R*Math.cos(r),C+R*Math.sin(r)];}
+  function col(v){return v<=20?'#ff2d55':v<=40?'#ff7c2a':v<=60?'#ffd700':v<=80?'#00d4ff':'#00ff88';}
+  function emo(v){return v<=20?'\u{1F61E}':v<=40?'\u{1F615}':v<=60?'\u{1F610}':v<=80?'\u{1F642}':'\u{1F604}';}
+  function mk(n,at){var e=document.createElementNS(NS,n);for(var k in at)e.setAttribute(k,at[k]);return e;}
+  var box=document.createElement('div');box.id='dial';
+  box.innerHTML='<div id="dial-glow"></div><div id="dial-mid"><div id="dial-emoji"></div><div id="dial-num"></div></div>';
+  var svg=mk('svg',{viewBox:'0 0 300 300','aria-hidden':'true'}),segs=[];
+  for(var i=0;i<N;i++){
+    var a=pt(A0+SW*i/N),b=pt(A0+SW*(i+1)/N+0.4);
+    var p=mk('path',{d:'M'+a+' A'+R+' '+R+' 0 0 1 '+b,fill:'none','stroke-width':24,stroke:col((i+0.5)*100/N),'stroke-linecap':(i===0||i===N-1)?'round':'butt'});
+    segs.push(p);svg.appendChild(p);
+  }
+  var t0=pt(A0),t1=pt(A0+SW);svg.insertBefore(mk('path',{d:'M'+t0+' A'+R+' '+R+' 0 1 1 '+t1,fill:'none',stroke:'#262850','stroke-width':24,'stroke-linecap':'round'}),svg.firstChild);
+  var knob=mk('circle',{r:19,fill:'#fff','stroke-width':7});svg.appendChild(knob);
+  box.insertBefore(svg,box.children[1]);
+  range.parentNode.appendChild(box);
+  var last=null;
+  function draw(){
+    var v=parseInt(num.textContent,10);if(isNaN(v))return;
+    var lit=Math.round(v*N/100);
+    for(var i=0;i<N;i++)segs[i].setAttribute('opacity',i<lit?1:0);
+    var k=pt(A0+SW*v/100);knob.setAttribute('cx',k[0]);knob.setAttribute('cy',k[1]);knob.setAttribute('stroke',col(v));
+    document.getElementById('dial-num').textContent=v;
+    document.getElementById('dial-num').style.color=col(v);
+    document.getElementById('dial-emoji').textContent=emo(v);
+    document.getElementById('dial-glow').style.background=col(v);
+  }
+  new MutationObserver(draw).observe(num,{childList:true,characterData:true,subtree:true});
+  draw();
+  function polar(e){
+    var r=svg.getBoundingClientRect(),x=(e.clientX-r.left)*300/r.width-C,y=(e.clientY-r.top)*300/r.height-C;
+    return {d:Math.sqrt(x*x+y*y),a:(Math.atan2(y,x)*180/Math.PI-A0+720)%360};
+  }
+  var drag=false;
+  function set(e){
+    var a=polar(e).a,v;
+    if(a>SW)v=a>SW+(360-SW)/2?0:100;else v=Math.round(a/SW*100);
+    /* do not jump between 0 and 100 across the bottom gap */
+    if(last!==null&&Math.abs(v-last)>50)v=last>50?100:0;
+    if(v===last)return;
+    if(navigator.vibrate&&last!==null&&Math.floor(v/20)!==Math.floor(last/20))navigator.vibrate(8);
+    last=v;range.value=v;range.dispatchEvent(new Event('input',{bubbles:true}));
+  }
+  /* only the ring itself starts a drag, so the page still scrolls from the middle */
+  function start(e){var p=polar(e);if(p.d<R-34||p.d>R+34)return false;drag=true;last=null;box.classList.add('drag');set(e);return true;}
+  function end(){drag=false;box.classList.remove('drag');}
+  svg.addEventListener('touchstart',function(ev){if(start(ev.touches[0]))ev.preventDefault();},{passive:false});
+  svg.addEventListener('touchmove',function(ev){if(drag){ev.preventDefault();set(ev.touches[0]);}},{passive:false});
+  svg.addEventListener('touchend',end);svg.addEventListener('touchcancel',end);
+  svg.addEventListener('mousedown',start);
+  window.addEventListener('mousemove',function(e){if(drag)set(e);});
+  window.addEventListener('mouseup',end);
+})();
+</script>
+
 
 <div id="map-modal" style="display:none;position:fixed;inset:0;background:#050a0f;z-index:5000;flex-direction:column">
   <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#0a0a14;border-bottom:1px solid #1a1a35;flex-shrink:0">
