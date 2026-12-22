@@ -406,6 +406,37 @@ if('serviceWorker' in navigator){
   });
 }
 </script>
+<style id="world-design">
+#s-world{position:relative;--wc:#00d4ff}
+.wglobe{border-radius:50%;background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--wc) 45%,#14163a),#0c0d24 72%);box-shadow:0 0 45px color-mix(in srgb,var(--wc) 55%,transparent)}
+.wglobe svg{fill:none;stroke:var(--wc);stroke-opacity:.28;stroke-width:1.2}
+.wglobe #gnum{font-size:60px!important;color:#fff!important;text-shadow:0 0 18px var(--wc)}
+.wglobe #lbl-global{color:#e4e6ff!important}
+.wrow{display:flex;align-items:center;gap:10px;background:#13132a;border:1px solid #2a2a4a;border-radius:14px;padding:11px 14px;margin-bottom:8px}
+.wrow.me{border-color:#00d4ff;box-shadow:0 0 14px #00d4ff55}
+.wrank{min-width:26px;text-align:center;font-size:17px;font-weight:900;color:#8a8fc4}
+.wflag{font-size:24px}
+.wbody{flex:1;min-width:0}
+.wname{font-size:15px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wname small{color:#9095c4;font-weight:600}
+.wbar{height:6px;border-radius:3px;background:#24264a;margin-top:6px;overflow:hidden}
+.wbar i{display:block;height:100%;border-radius:3px}
+.wscore{font-size:22px;font-weight:900;min-width:34px;text-align:center}
+.wsep{text-align:center;color:#8a8fc4;margin:-2px 0 6px}
+#s-world.locked>:not(#wgate){filter:blur(5px);pointer-events:none;user-select:none}
+#s-world.locked{min-height:560px}
+#s-world.locked>div:not(#wmap):not(#wgate){display:none!important}
+#s-world.locked #mapwrap{min-height:170px}
+#wgate{display:none}
+@keyframes wreveal{from{filter:blur(10px) brightness(1.5);opacity:.3}to{filter:none;opacity:1}}
+#s-world.reveal>:not(#wgate){animation:wreveal 1.4s ease-out both}
+#s-world.locked>#wgate{display:flex;position:absolute;inset:-8px -6px;z-index:5;align-items:flex-start;justify-content:center;padding-top:235px;border-radius:22px;background:rgba(225,230,255,.16)}
+.wgate-box{height:max-content;width:84%;text-align:center;background:rgba(19,20,46,.92);border:1px solid #4a4d80;border-radius:20px;padding:22px 18px;box-shadow:0 12px 40px #000a}
+.wgate-ic{font-size:36px}
+.wgate-box h3{font-size:20px;margin:6px 0}
+.wgate-box p{font-size:14px;color:#c5c8ee;margin-bottom:16px;line-height:1.6}
+.wgate-box button{width:100%;border:none;border-radius:13px;padding:14px;font-family:Heebo,sans-serif;font-size:16px;font-weight:900;color:#000;background:linear-gradient(135deg,#00d4ff,#00ff88)}
+</style>
 <style id="today-design">
 /* Today screen */
 #s-today .lbl{color:#aab0dd;font-size:12px}
@@ -732,9 +763,10 @@ if('serviceWorker' in navigator){
   </div>
 
   <div class="screen" id="s-world">
+    <div id="wgate"></div>
     <div style="text-align:center;padding:8px 0">
-      <div style="position:relative;width:160px;height:160px;margin:0 auto">
-        <svg id="globesvg" viewBox="0 0 200 200" width="160" height="160"></svg>
+      <div class="wglobe" style="position:relative;width:190px;height:190px;margin:0 auto">
+        <svg id="globesvg" viewBox="0 0 200 200" width="190" height="190"><circle cx="100" cy="100" r="92"/><ellipse cx="100" cy="100" rx="42" ry="92"/><ellipse cx="100" cy="100" rx="72" ry="92"/><ellipse cx="100" cy="100" rx="92" ry="34"/><ellipse cx="100" cy="100" rx="92" ry="66"/></svg>
         <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
           <div id="gnum" style="font-size:48px;font-weight:900;line-height:1;color:#00d4ff">--</div>
           <div style="font-size:13px;color:#88c;font-weight:700" id="lbl-global">ציון גלובלי היום</div>
@@ -1588,11 +1620,12 @@ function updateUI(s){
 }
 
 function goTo(name,skipHistory){
+  if(name!=='today')_returnToWorld=false;
   document.querySelectorAll('.nb').forEach(function(b){b.classList.remove('on');});
   var nb=document.querySelector('.nb[data-screen="'+name+'"]');if(nb)nb.classList.add('on');
   document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('on');s.style.display='none';});
   var sc=el('s-'+name);if(sc){sc.classList.add('on');sc.style.display='flex';}
-  if(name==='world'){worldDataLoading=false;loadWorldData();}
+  if(name==='world'){worldDataLoading=false;loadWorldData();checkWorldGate();}
   if(name==='history')renderHistory();
   if(!skipHistory){
     // All tabs use replaceState — back navigation handled via popstate logic
@@ -1665,6 +1698,7 @@ function saveEntry(){
         var od=el('onlinedot');if(od)od.style.display='inline-block';
         if(btn){btnTxt.textContent='✓ '+(t('savedOk')||'נשמר');setTimeout(function(){btn.disabled=false;btnTxt.textContent='💾 '+t('save');},2000);}
         loadAI();
+        if(_returnToWorld){_returnToWorld=false;setTimeout(showWorldReveal,700);}
       }
     });
   }
@@ -2197,6 +2231,64 @@ function getFallbackAI(avg){
 el('ai-refresh').addEventListener('click',loadAI);
 // WORLD
 var worldDataLoading=false;
+// WORLD SCREEN
+function esc(x){return String(x).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';';});}
+var _ccCache=null;
+function flagOf(name){
+  if(!name)return'\u{1F30D}';
+  if(!_ccCache){
+    _ccCache={'usa':'US','united states of america':'US','ארהב':'US','uk':'GB','בריטניה':'GB','russia':'RU','turkey':'TR'};
+    try{
+      var dn=['en','he'].map(function(l){return new Intl.DisplayNames([l],{type:'region',fallback:'none'});});
+      for(var i=65;i<91;i++)for(var j=65;j<91;j++){var cc=String.fromCharCode(i,j);if(Intl.getCanonicalLocales('und-'+cc)[0]!=='und-'+cc)continue;dn.forEach(function(d){var n=d.of(cc);if(n&&!_ccCache[n.toLowerCase()])_ccCache[n.toLowerCase()]=cc;});}
+    }catch(e){}
+  }
+  var c=_ccCache[String(name).trim().toLowerCase()];
+  return c?String.fromCodePoint(127397+c.charCodeAt(0),127397+c.charCodeAt(1)):'\u{1F30D}';
+}
+function rankHtml(list,mine){
+  var me=-1;list.forEach(function(c,i){if(mine&&c.n===mine)me=i;});
+  function row(c,i){
+    var col=gc(c.s),medal=['\u{1F947}','\u{1F948}','\u{1F949}'][i];
+    return'<div class="wrow'+(i===me?' me':'')+'"><div class="wrank">'+(medal||(i+1))+'</div><div class="wflag">'+c.f+'</div>'
+      +'<div class="wbody"><div class="wname">'+esc(c.n)+' <small>('+c.p+')</small></div><div class="wbar"><i style="width:'+c.s+'%;background:'+col+'"></i></div></div>'
+      +'<div class="wscore" style="color:'+col+'">'+c.s+'</div></div>';
+  }
+  var html=list.slice(0,10).map(row).join('');
+  if(me>=10)html+='<div class="wsep">\u22EF</div>'+row(list[me],me);
+  return html;
+}
+var GATE={he:['מה שלומך היום?','דרג את היום שלך כדי לראות איך העולם מרגיש','לדרג עכשיו'],en:['How are you today?','Rate your day to see how the world feels','Rate now'],ar:['كيف حالك اليوم؟','قيّم يومك لترى كيف يشعر العالم','قيّم الآن'],ru:['Как вы сегодня?','Оцените свой день, чтобы увидеть настроение мира','Оценить'],es:['¿Cómo estás hoy?','Califica tu día para ver cómo se siente el mundo','Calificar'],pt:['Como você está hoje?','Avalie seu dia para ver como o mundo se sente','Avaliar agora'],fr:["Comment allez-vous aujourd'hui ?",'Notez votre journée pour voir comment va le monde','Noter'],de:['Wie geht es dir heute?','Bewerte deinen Tag, um zu sehen, wie sich die Welt fühlt','Jetzt bewerten'],it:['Come stai oggi?','Valuta la tua giornata per vedere come si sente il mondo','Valuta ora'],hi:['आज आप कैसे हैं?','दुनिया का हाल देखने के लिए अपने दिन को रेट करें','अभी रेट करें'],zh:['今天过得怎么样？','给今天打分，看看世界的心情','现在打分'],ja:['今日の調子は？','今日を評価して、世界の気分を見よう','評価する'],nl:['Hoe gaat het vandaag?','Beoordeel je dag om te zien hoe de wereld zich voelt','Nu beoordelen'],ptpt:['Como está hoje?','Avalie o seu dia para ver como o mundo se sente','Avaliar agora'],sv:['Hur mår du idag?','Betygsätt din dag för att se hur världen mår','Betygsätt nu'],da:['Hvordan har du det i dag?','Bedøm din dag for at se, hvordan verden har det','Bedøm nu']};
+var _gateForcedMap=false,_returnToWorld=false;
+function lockWorld(on){
+  var sc=el('s-world'),g=el('wgate');
+  sc.classList.toggle('locked',on);
+  if(on){
+    var x=GATE[currentLang]||GATE.en;
+    g.innerHTML='<div class="wgate-box"><div class="wgate-ic">\u{1F512}</div><h3></h3><p></p><button type="button"></button></div>';
+    g.querySelector('h3').textContent=x[0];g.querySelector('p').textContent=x[1];
+    var b=g.querySelector('button');b.textContent=x[2];b.onclick=function(){goTo('today');_returnToWorld=true;};
+    _gateForcedMap=true;el('wtab-map').click();
+  }else{
+    g.innerHTML='';
+    if(_gateForcedMap){_gateForcedMap=false;el('wtab-cities').click();}
+  }
+}
+function showWorldReveal(){
+  if(!el('s-today').classList.contains('on'))return;
+  goTo('world');window.scrollTo(0,0);
+  var sc=el('s-world');sc.classList.add('reveal');
+  setTimeout(function(){sc.classList.remove('reveal');},1500);
+}
+function checkWorldGate(){
+  var day=tod();
+  try{if(!entries[day]){var r=JSON.parse(localStorage.getItem(SK)||'{}');if(r[day])entries[day]=r[day];}}catch(e){}
+  if(entries[day]){lockWorld(false);return;}
+  lockWorld(true);
+  if(!currentUser)return;
+  sb.from('entries').select('score').eq('user_id',currentUser.id).eq('date',day).then(function(res){if(res.data&&res.data.length)lockWorld(false);});
+}
+
 function loadWorldData(){
   if(worldDataLoading)return;
   worldDataLoading=true;
@@ -2222,12 +2314,12 @@ function loadWorldData(){
     });
     var citiesArr=Object.keys(cityMap).map(function(n){return{n:n,s:Math.round(cityMap[n].t/cityMap[n].c),p:cityMap[n].c};}).sort(function(a,b){return b.s-a.s;}).slice(0,10);
     var countriesArr=Object.keys(countryMap).map(function(n){return{n:n,s:Math.round(countryMap[n].t/countryMap[n].c),p:countryMap[n].c};}).sort(function(a,b){return b.s-a.s;}).slice(0,10);
-    var citHtml='';
-    citiesArr.forEach(function(c,i){var col=gc(c.s);citHtml+='<div class="lrow"><div style="font-size:12px;font-weight:900;color:#44a;min-width:18px">'+(i+1)+'</div><div style="flex:1"><div style="font-size:14px;font-weight:900">'+c.n+' <span style="font-size:11px;color:#66a">('+c.p+')</span></div></div><div style="font-size:17px;font-weight:900;color:'+col+'">'+c.s+'</div></div>';});
-    el('wcities').innerHTML=citHtml||'<div class="empty">אין נתונים</div>';
-    var cntHtml='';
-    countriesArr.forEach(function(c,i){var col=gc(c.s);cntHtml+='<div class="lrow"><div style="font-size:12px;font-weight:900;color:#44a;min-width:18px">'+(i+1)+'</div><div style="flex:1"><div style="font-size:14px;font-weight:900">'+c.n+' <span style="font-size:11px;color:#66a">('+c.p+')</span></div></div><div style="font-size:17px;font-weight:900;color:'+col+'">'+c.s+'</div></div>';});
-    el('wcountries').innerHTML=cntHtml||'<div class="empty">אין נתונים</div>';
+    el('s-world').style.setProperty('--wc',gc(avg));
+    var cityCountry={};data.forEach(function(d){if(d.city&&d.country)cityCountry[d.city]=d.country;});
+    var allCities=Object.keys(cityMap).map(function(n){return{n:n,f:flagOf(cityCountry[n]),s:Math.round(cityMap[n].t/cityMap[n].c),p:cityMap[n].c};}).sort(function(a,b){return b.s-a.s;});
+    var allCountries=Object.keys(countryMap).map(function(n){return{n:n,f:flagOf(n),s:Math.round(countryMap[n].t/countryMap[n].c),p:countryMap[n].c};}).sort(function(a,b){return b.s-a.s;});
+    el('wcities').innerHTML=rankHtml(allCities,userProfile&&userProfile.city);
+    el('wcountries').innerHTML=rankHtml(allCountries,userProfile&&userProfile.country);
     // Translate country names to English for GeoJSON matching
     var countryNameMap={
       'ישראל':'Israel','ארצות הברית':'United States of America','ארהב':'United States of America',
