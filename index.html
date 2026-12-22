@@ -25,7 +25,7 @@ function withXLSX(cb){
   var s=document.createElement('script');
   s.src='https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js';
   s.onload=cb;
-  s.onerror=function(){s.remove();showToast('Export failed - check connection',true);};
+  s.onerror=function(){s.remove();var m={he:'הייצוא נכשל, בדוק את החיבור',en:'Export failed, check your connection',ar:'فشل التصدير، تحقق من الاتصال',ru:'Не удалось экспортировать, проверьте соединение',es:'Error al exportar, revisa tu conexión',pt:'Falha ao exportar, verifique sua conexão',fr:"Échec de l'export, vérifiez votre connexion",de:'Export fehlgeschlagen, prüfe deine Verbindung',it:'Esportazione fallita, controlla la connessione',hi:'निर्यात विफल, अपना कनेक्शन जाँचें',zh:'导出失败，请检查网络连接',ja:'エクスポートに失敗しました。接続を確認してください',nl:'Exporteren mislukt, controleer je verbinding',ptpt:'Falha ao exportar, verifique a ligação',sv:'Exporten misslyckades, kontrollera anslutningen',da:'Eksporten mislykkedes, tjek din forbindelse'};showToast(m[window.currentLang]||m.en,true);};
   document.head.appendChild(s);
 }
 </script>
@@ -2355,7 +2355,7 @@ function renderGlobe(score){
 
 function renderMap(cm){
   var wrap=el('mapwrap');
-  wrap.innerHTML='<div style="color:#88c;font-size:13px;text-align:center;padding:20px">טוען מפה...</div>';
+  wrap.innerHTML='<div style="color:#88c;font-size:13px;text-align:center;padding:20px">'+t('loading')+'</div>';
   // Load D3 and world topojson
   if(window._d3MapReady){window._drawMap(cm);return;}
   var s1=document.createElement('script');
@@ -2367,7 +2367,7 @@ function renderMap(cm){
       fetch('https://raw.githubusercontent.com/holtzy/D3-graph-gallery/master/DATA/world.geojson')
       .then(function(r){return r.json();})
       .then(function(geo){window._worldGeo=geo;window._d3MapReady=true;window._drawMap(cm);})
-      .catch(function(){wrap.innerHTML='<div style="color:#88c;font-size:12px;text-align:center;padding:20px">מפה לא זמינה</div>';});
+      .catch(function(){wrap.innerHTML='<div style="color:#88c;font-size:12px;text-align:center;padding:20px">🗺️ '+t('nodata')+'</div>';});
     };
     document.head.appendChild(s2);
   };
