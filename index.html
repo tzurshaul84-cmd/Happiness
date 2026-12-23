@@ -437,6 +437,32 @@ if('serviceWorker' in navigator){
 .wgate-box p{font-size:14px;color:#c5c8ee;margin-bottom:16px;line-height:1.6}
 .wgate-box button{width:100%;border:none;border-radius:13px;padding:14px;font-family:Heebo,sans-serif;font-size:16px;font-weight:900;color:#000;background:linear-gradient(135deg,#00d4ff,#00ff88)}
 </style>
+<style id="archive-design">
+#s-history>div:first-child{flex-direction:column;align-items:stretch!important;gap:8px}
+#s-history #htabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#s-history #htabs .stab{margin:0;padding:10px 4px;white-space:nowrap;font-size:13px}
+#s-history>div:first-child>button{align-self:flex-end;padding:6px 14px!important}
+#h-mine .sgrid{grid-template-columns:repeat(4,1fr);gap:6px}
+#h-mine .sbox{padding:10px 2px;min-width:0}
+#h-mine .sbox>div:last-child{display:none}
+#h-mine .sbox .lbl{font-size:10px;letter-spacing:0}
+#h-mine .sbox>div:nth-child(2){font-size:24px!important}
+.mcal{padding:14px 12px}
+.mcal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.mcal-head b{font-size:17px}
+.mcal-head button{width:40px;height:36px;border-radius:10px;border:1px solid #3a3a6a;background:#1c1d40;color:#fff;font-size:22px;cursor:pointer}
+.mcal-head button:disabled{opacity:.25}
+.mcal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.mcal-wd{text-align:center;font-size:11px;font-weight:800;color:#9095c4}
+.mcal-day{position:relative;aspect-ratio:1;border-radius:10px;border:none;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#1a1b38;color:#6f74a8;font-family:Heebo,sans-serif}
+.mcal-day small{font-size:11px;line-height:1.1}
+.mcal-day.has{color:#08091a;cursor:pointer}
+.mcal-day.has strong{font-size:14px;line-height:1.1;font-weight:900}
+.mcal-day i{position:absolute;top:4px;right:4px;width:5px;height:5px;border-radius:50%;background:#08091a}
+.mcal-day.today{outline:2px solid #fff;outline-offset:1px}
+#h-mine .mrange>div{display:grid!important;grid-template-columns:auto 1fr;gap:8px}
+#h-mine .mrange input{min-width:0;width:100%}
+</style>
 <style id="today-design">
 /* Today screen */
 #s-today .lbl{color:#aab0dd;font-size:12px}
@@ -869,6 +895,10 @@ da:{dir:'ltr',editDayTitle:'Rediger dag',editScoreLbl:'Score (kan ikke aendres)'
 };
 
 function t(k){return (T[currentLang]&&T[currentLang][k])||T.he[k]||k;}
+(function(){
+  var R={he:['מתאריך','עד תאריך'],en:['From','To'],ar:['من','إلى'],ru:['С','По'],es:['Desde','Hasta'],pt:['De','Até'],fr:['Du','Au'],de:['Von','Bis'],it:['Dal','Al'],hi:['से','तक'],zh:['从','到'],ja:['開始','終了'],nl:['Van','Tot'],ptpt:['De','Até'],sv:['Från','Till'],da:['Fra','Til']};
+  Object.keys(R).forEach(function(c){if(T[c]){T[c].statsFrom=R[c][0];T[c].statsTo=R[c][1];}});
+})();
 
 function applyLang(lang){
   currentLang=lang;window.currentLang=lang;
@@ -2392,6 +2422,39 @@ function renderMyHistory(){
   } else renderMyHistoryLocal();
 }
 
+// mood calendar
+var _calMonth=null;
+function renderCalendar(){
+  var box=document.getElementById('mcal');if(!box)return;
+  var locs={he:'he-IL',en:'en-US',ar:'ar-SA',ru:'ru-RU',es:'es-ES',pt:'pt-BR',fr:'fr-FR',de:'de-DE',it:'it-IT',hi:'hi-IN',zh:'zh-CN',ja:'ja-JP',nl:'nl-NL',ptpt:'pt-PT',sv:'sv-SE',da:'da-DK'};
+  var loc=(locs[currentLang]||'en-US')+'-u-ca-gregory-nu-latn';
+  var rtl=currentLang==='he'||currentLang==='ar';
+  var first=['de','fr','es','it','ru','nl','sv','da','ptpt'].indexOf(currentLang)>-1?1:0;
+  var now=new Date();
+  if(!_calMonth)_calMonth=new Date(now.getFullYear(),now.getMonth(),1);
+  var y=_calMonth.getFullYear(),m=_calMonth.getMonth();
+  var keys=Object.keys(entries).sort();
+  var oldest=keys.length?keys[0].slice(0,7):'';
+  function p2(n){return (n<10?'0':'')+n;}
+  var ym=y+'-'+p2(m+1),cur=now.getFullYear()+'-'+p2(now.getMonth()+1),today=cur+'-'+p2(now.getDate());
+  var h='<div class="mcal-head"><button type="button" data-step="-1"'+(ym<=oldest?' disabled':'')+'>'+(rtl?'\u203A':'\u2039')+'</button>'
+    +'<b>'+_calMonth.toLocaleDateString(loc,{month:'long',year:'numeric'})+'</b>'
+    +'<button type="button" data-step="1"'+(ym>=cur?' disabled':'')+'>'+(rtl?'\u2039':'\u203A')+'</button></div><div class="mcal-grid">';
+  var narrow=new Intl.DateTimeFormat(loc,{weekday:'narrow'});
+  for(var i=0;i<7;i++)h+='<span class="mcal-wd">'+narrow.format(new Date(2023,0,1+first+i))+'</span>';
+  var lead=(new Date(y,m,1).getDay()-first+7)%7,days=new Date(y,m+1,0).getDate();
+  for(var b=0;b<lead;b++)h+='<span></span>';
+  for(var d=1;d<=days;d++){
+    var key=ym+'-'+p2(d),en=entries[key],cls='mcal-day'+(key===today?' today':'');
+    if(en)h+='<button type="button" class="'+cls+' has" data-date="'+key+'" style="background:'+gc(en.score)+'" aria-label="'+key+' '+en.score+'"><small>'+d+'</small><strong>'+en.score+'</strong>'+((en.special||en.media_url||en.mediaPreview)?'<i></i>':'')+'</button>';
+    else h+='<span class="'+cls+'"><small>'+d+'</small></span>';
+  }
+  box.dir=rtl?'rtl':'ltr';
+  box.innerHTML=h+'</div>';
+  box.querySelectorAll('[data-step]').forEach(function(btn){btn.onclick=function(){_calMonth=new Date(y,m+Number(this.getAttribute('data-step')),1);renderCalendar();};});
+  box.querySelectorAll('[data-date]').forEach(function(btn){btn.onclick=function(){window._modalOpenedFrom=null;openM(this.getAttribute('data-date'));};});
+}
+
 function renderMyHistoryLocal(){
   var e=allE();
   if(!e.length){el('h-mine').innerHTML='<div class="empty">'+t('noEntries').replace('\\n','<br>')+'</div>';return;}
@@ -2402,9 +2465,11 @@ function renderMyHistoryLocal(){
   var worst=Math.min.apply(null,e.map(function(x){return x.score;}));
   var html='<div class="sgrid">'+[{l:t('avg'),v:avg,em:true},{l:t('days'),v:e.length,em:false},{l:t('highest'),v:best,em:true},{l:t('lowest'),v:worst,em:true}].map(function(x){var c=gc(x.v);return'<div class="sbox"><div class="lbl" style="margin-bottom:5px">'+x.l+'</div><div style="font-size:28px;font-weight:900;color:'+c+'">'+x.v+'</div><div style="font-size:17px;margin-top:4px">'+(x.em?ge(x.v):'📅')+'</div></div>';}).join('')+'</div>';
 
+  html+='<div class=\"card mcal\" id=\"mcal\"></div>';
+
   // Date pickers
   var minDate=e[e.length-1].date, maxDate=e[0].date;
-  html+='<div class="card" style="padding:12px 14px">'
+  html+='<div class="card mrange" style="padding:12px 14px">'
     +'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">'
     +'<div style="font-size:12px;color:#88c;font-weight:700">'+(t('statsFrom')||'From')+'</div>'
     +'<input type="date" id="mine-from" min="'+minDate+'" max="'+maxDate+'" value="'+minDate+'" style="background:#0d0d20;color:#fff;border:1px solid #2a2a4a;border-radius:8px;padding:4px 8px;font-size:12px;flex:1">'
@@ -2426,6 +2491,7 @@ function renderMyHistoryLocal(){
     +'</div></div>';
 
   el('h-mine').innerHTML=html;
+  renderCalendar();
   window._allDaysData=e;
 
   function drawMineChart(){
@@ -2469,11 +2535,14 @@ function renderMyHistoryLocal(){
     var step=Math.max(1,Math.floor(aggDates.length/6));
     ctx.fillStyle='#8888bb';ctx.font='9px Arial';ctx.textAlign='center';
     for(var di=0;di<aggDates.length;di+=step){ctx.fillText(aggDates[di].slice(5),PL+cW*(di/(aggDates.length-1||1)),H-PB+14);}
-    ctx.strokeStyle='#00d4ff';ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.beginPath();
-    var started=false;
-    aggScores.forEach(function(v,pi){if(v===null||v===undefined)return;var px=PL+cW*(pi/(aggDates.length-1||1)),py=PT+cH*(1-v/100);if(!started){ctx.moveTo(px,py);started=true;}else ctx.lineTo(px,py);});
-    ctx.stroke();
-    aggScores.forEach(function(v,pi){if(v===null||v===undefined)return;var px=PL+cW*(pi/(aggDates.length-1||1)),py=PT+cH*(1-v/100);ctx.beginPath();ctx.arc(px,py,3,0,Math.PI*2);ctx.fillStyle='#00d4ff';ctx.fill();});
+    var pts=aggScores.map(function(v,i){return{v:v,x:PL+cW*(i/(aggDates.length-1||1)),y:PT+cH*(1-v/100)};});
+    function curve(){ctx.moveTo(pts[0].x,pts[0].y);for(var i=1;i<pts.length;i++){var mx=(pts[i-1].x+pts[i].x)/2;ctx.bezierCurveTo(mx,pts[i-1].y,mx,pts[i].y,pts[i].x,pts[i].y);}}
+    var line=ctx.createLinearGradient(0,PT,0,PT+cH);
+    [['#00ff88',0],['#00d4ff',0.3],['#ffd700',0.5],['#ff7c2a',0.7],['#ff2d55',1]].forEach(function(c){line.addColorStop(c[1],c[0]);});
+    var fill=ctx.createLinearGradient(0,PT,0,PT+cH);fill.addColorStop(0,'rgba(0,212,255,.30)');fill.addColorStop(1,'rgba(0,212,255,0)');
+    ctx.beginPath();curve();ctx.lineTo(pts[pts.length-1].x,PT+cH);ctx.lineTo(pts[0].x,PT+cH);ctx.closePath();ctx.fillStyle=fill;ctx.fill();
+    ctx.beginPath();curve();ctx.strokeStyle=line;ctx.lineWidth=3;ctx.lineJoin='round';ctx.stroke();
+    pts.forEach(function(p){ctx.beginPath();ctx.arc(p.x,p.y,3.5,0,Math.PI*2);ctx.fillStyle=gc(p.v);ctx.fill();});
   }
 
   window._drawMineChart=drawMineChart;
