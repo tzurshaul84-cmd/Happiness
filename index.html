@@ -5417,6 +5417,103 @@ document.addEventListener('webkitfullscreenchange',function(){
 });
 // ===== END ALBUM BUILDER =====
 
+/* share-card-js: inside the main closure, replaces the text-only shareWA above */
+(function(){
+var APP_URL='https://happiness-eta-ochre.vercel.app'; // change here when the app is in a store
+// title, send image, text only, close
+var S={he:['היום שלי במדד האושר','שתף את התמונה','שלח טקסט בלבד','סגור'],en:['My happiness today','Share image','Send text only','Close'],ar:['سعادتي اليوم','شارك الصورة','أرسل النص فقط','إغلاق'],ru:['Моё счастье сегодня','Поделиться картинкой','Только текст','Закрыть'],es:['Mi felicidad hoy','Compartir imagen','Solo texto','Cerrar'],pt:['Minha felicidade hoje','Compartilhar imagem','Só texto','Fechar'],fr:['Mon bonheur du jour','Partager l’image','Texte seulement','Fermer'],de:['Mein Glück heute','Bild teilen','Nur Text senden','Schließen'],it:['La mia felicità oggi','Condividi immagine','Solo testo','Chiudi'],hi:['आज मेरी खुशी','तस्वीर साझा करें','सिर्फ़ टेक्स्ट भेजें','बंद करें'],zh:['我今天的幸福指数','分享图片','仅发送文字','关闭'],ja:['今日の私の幸福度','画像をシェア','テキストのみ送る','閉じる'],nl:['Mijn geluk vandaag','Afbeelding delen','Alleen tekst','Sluiten'],ptpt:['A minha felicidade hoje','Partilhar imagem','Só texto','Fechar'],sv:['Min lycka idag','Dela bild','Bara text','Stäng'],da:['Min lykke i dag','Del billede','Kun tekst','Luk']};
+// same title when an older day is shared
+var P={he:'היום שלי',en:'My day',ar:'يومي',ru:'Мой день',es:'Mi día',pt:'Meu dia',fr:'Ma journée',de:'Mein Tag',it:'La mia giornata',hi:'मेरा दिन',zh:'我的一天',ja:'私の一日',nl:'Mijn dag',ptpt:'O meu dia',sv:'Min dag',da:'Min dag'};
+function title(date){return date===tod()?(S[currentLang]||S.en)[0]:(P[currentLang]||P.en);}
+function message(score,date,special,link){
+  return title(date)+': '+score+'/100 '+ge(score)+' '+gl(score)+(special?'\n"'+special+'"':'')+(link?'\n📸 '+link:'')+'\n🌍 '+APP_URL;
+}
+function textOnly(score,date,special,mediaUrl){window.open('https://wa.me/?text='+encodeURIComponent(message(score,date,special,mediaUrl)),'_blank');}
+function loadImg(src){
+  return new Promise(function(res){
+    if(!src)return res(null);
+    var i=new Image(),done=false;function end(v){if(!done){done=true;res(v);}}
+    if(src.indexOf('data:')!==0)i.crossOrigin='anonymous';
+    i.onload=function(){end(i);};i.onerror=function(){end(null);};setTimeout(function(){end(null);},6000);
+    i.src=src;
+  });
+}
+function box(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function draw(score,date,photo){
+  var W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  var c=cv.getContext('2d'),col=gc(score),F='Heebo,Arial,sans-serif';
+  var rtl=currentLang==='he'||currentLang==='ar';
+  function text(str,y,size,color,weight){c.font=(weight||700)+' '+size+'px '+F;c.fillStyle=color;c.fillText(str,W/2,y,W-100);}
+  var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#15173a');g.addColorStop(1,'#07070f');c.fillStyle=g;c.fillRect(0,0,W,H);
+  var cy=photo?900:640,R=photo?190:310;
+  var glow=c.createRadialGradient(W/2,cy,0,W/2,cy,R*2);glow.addColorStop(0,col+'55');glow.addColorStop(1,col+'00');c.fillStyle=glow;c.fillRect(0,0,W,H);
+  c.textAlign='center';c.textBaseline='middle';c.direction=rtl?'rtl':'ltr';
+  text(title(date),90,54,'#ffffff',900);
+  var loc={he:'he-IL',en:'en-US',ar:'ar-EG',ru:'ru-RU',es:'es-ES',pt:'pt-BR',fr:'fr-FR',de:'de-DE',it:'it-IT',hi:'hi-IN',zh:'zh-CN',ja:'ja-JP',nl:'nl-NL',ptpt:'pt-PT',sv:'sv-SE',da:'da-DK'}[currentLang]||'en-US';
+  text(new Date(date+'T12:00:00').toLocaleDateString(loc,{weekday:'long',day:'numeric',month:'long',year:'numeric'}),160,34,'#9999cc',400);
+  if(photo){
+    var x=90,y=215,w=900,h=450,k=Math.max(w/photo.width,h/photo.height),sw=w/k,sh=h/k;
+    c.save();box(c,x,y,w,h,40);c.clip();c.drawImage(photo,(photo.width-sw)/2,(photo.height-sh)/2,sw,sh,x,y,w,h);c.restore();
+    box(c,x,y,w,h,40);c.lineWidth=5;c.strokeStyle=col;c.stroke();
+  }
+  var a0=Math.PI*.75,full=Math.PI*1.5;
+  c.lineCap='round';c.lineWidth=photo?30:46;
+  c.beginPath();c.arc(W/2,cy,R,a0,a0+full);c.strokeStyle='#23254d';c.stroke();
+  c.save();c.shadowColor=col;c.shadowBlur=35;c.beginPath();c.arc(W/2,cy,R,a0,a0+full*Math.max(score,1)/100);c.strokeStyle=col;c.stroke();c.restore();
+  text(ge(score),cy-R*.48,R*.34,'#fff');
+  text(String(score),cy+R*.07,R*.62,col,900);
+  text(gl(score),cy+R*.55,R*.17,'#ffffff');
+  var streak=(date===tod()&&typeof streakInfo==='function')?streakInfo().cur:0;
+  if(streak>1){
+    var label='🔥 '+streak+' · '+(STK[currentLang]||STK.en)[0];
+    c.font='700 36px '+F;var pw=c.measureText(label).width+70,py=photo?1142:1065;
+    box(c,(W-pw)/2,py-34,pw,68,34);c.fillStyle='#ffffff14';c.fill();text(label,py,36,'#ffb347');
+  }
+  text(t('appTitle')||'Happiness Index',1232,42,'#00d4ff',900);
+  c.direction='ltr';text(APP_URL.replace('https://',''),1293,28,'#7777aa',400);
+  return cv;
+}
+function close(){var o=document.getElementById('shc');if(o){URL.revokeObjectURL(o._url);o.remove();}}
+window.addEventListener('popstate',close);
+var busy=false;
+shareWA=function(score,date,special,mediaUrl){
+  var supported=false;
+  try{supported=!!(navigator.canShare&&navigator.canShare({files:[new File([''],'a.png',{type:'image/png'})]}));}catch(e){}
+  if(!supported)return textOnly(score,date,special,mediaUrl);
+  if(busy)return;busy=true;
+  var e=entries[date]||{};
+  var video=e.mediaType==='video'||/\/video\/upload\//.test(mediaUrl||'');
+  var src=video?null:(e.mediaType==='image'&&e.mediaPreview)||mediaUrl;
+  var fonts=document.fonts?Promise.all([document.fonts.load('900 60px Heebo','אa'),document.fonts.load('400 30px Heebo','אa')]).catch(function(){}):Promise.resolve();
+  var wait=new Promise(function(r){setTimeout(r,2500);});
+  loadImg(src).then(function(photo){
+    return Promise.race([fonts,wait]).then(function(){
+      draw(score,date,photo).toBlob(function(blob){
+        busy=false;
+        if(!blob)return textOnly(score,date,special,mediaUrl);
+        show(blob,score,date,special,mediaUrl,!!photo);
+      },'image/png');
+    });
+  }).catch(function(){busy=false;textOnly(score,date,special,mediaUrl);});
+};
+function show(blob,score,date,special,mediaUrl,hasPhoto){
+  close();
+  var x=S[currentLang]||S.en,o=document.createElement('div');o.id='shc';o._url=URL.createObjectURL(blob);
+  o.innerHTML='<img alt=""><button class="go"></button><button class="txt"></button><button class="x"></button>';
+  o.querySelector('img').src=o._url;
+  var b=o.querySelectorAll('button');b[0].textContent=x[1];b[1].textContent=x[2];b[2].textContent=x[3];
+  b[0].onclick=function(){
+    var file=new File([blob],'happiness-'+date+'.png',{type:'image/png'});
+    // the photo is inside the image, so its link is only added when it is not
+    navigator.share({files:[file],text:message(score,date,special,hasPhoto?null:mediaUrl)}).then(close).catch(function(err){
+      if(err&&err.name!=='AbortError')textOnly(score,date,special,mediaUrl);
+    });
+  };
+  b[1].onclick=function(){close();textOnly(score,date,special,mediaUrl);};
+  b[2].onclick=close;
+  document.body.appendChild(o);
+}
+})();
 })();
 </script>
 
@@ -6238,3 +6335,10 @@ function renderGallery_OLD_DISABLED(){
   </div>
 </div>
 
+<style id="share-card-style">
+#shc{position:fixed;inset:0;z-index:100000;background:rgba(5,5,14,.95);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;box-sizing:border-box}
+#shc img{max-width:100%;max-height:66vh;border-radius:18px;box-shadow:0 0 40px rgba(0,212,255,.25)}
+#shc button{width:100%;max-width:340px;border:none;border-radius:14px;padding:13px;font-family:Heebo,sans-serif;font-size:15px;font-weight:900;cursor:pointer}
+#shc .go{background:linear-gradient(135deg,#25D366,#128C7E);color:#fff}
+#shc .txt,#shc .x{background:none;color:#99b;padding:6px;font-size:13px}
+</style>
