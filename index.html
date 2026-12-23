@@ -2359,7 +2359,7 @@ function loadWorldData(){
   el('gnum').style.color='#00d4ff';
   el('gtotal').textContent=t('loading');
   var todayStr=tod();
-  sb.from('entries').select('score,city,country,date').order('date',{ascending:false}).limit(3650).then(function(res){
+  sb.rpc('world_entries').order('date',{ascending:false}).limit(3650).then(function(res){
     worldDataLoading=false;
     if(res.error||!res.data){el('gnum').textContent='--';el('gtotal').textContent=t('nodata');el('wcities').innerHTML='<div class="empty">🌍<br>'+t('nodataFirst').replace('\\n','<br>')+'</div>';el('wcountries').innerHTML='<div class="empty">'+t('nodata')+'</div>';renderMap({});return;}
     var data=res.data.filter(function(d){return String(d.date).slice(0,10)===todayStr;});
@@ -2786,7 +2786,7 @@ function renderMyHistoryLocal(){
 
 function renderWorldArchive(){
   var hw=el('h-world');hw.innerHTML='<div style="color:#88c;font-size:13px">'+t('loading')+'</div>';
-  sb.from('entries').select('date,score,city').order('date',{ascending:false}).limit(3650).then(function(res){
+  sb.rpc('world_entries').order('date',{ascending:false}).limit(3650).then(function(res){
     if(res.error||!res.data||!res.data.length){hw.innerHTML='<div class="empty">'+t('nodata')+'</div>';return;}
     var byDate={};
     res.data.forEach(function(d){if(!byDate[d.date])byDate[d.date]={scores:[],cities:{}};byDate[d.date].scores.push(d.score);if(d.city){if(!byDate[d.date].cities[d.city])byDate[d.date].cities[d.city]=[];byDate[d.date].cities[d.city].push(d.score);}});
@@ -3140,7 +3140,7 @@ function renderStats(){
     return;
   }catch(e){}}
   el('stats-empty').textContent=t('statsLoading');
-  sb.from('entries').select('score,city,country,date').then(function(res){
+  sb.rpc('world_entries').then(function(res){
     if(res.error||!res.data){el('stats-empty').textContent=t('statsLoadErr');return;}
     window._statsAllData=res.data;
     try{sessionStorage.setItem('stats-data',JSON.stringify(res.data));}catch(e){}
@@ -3621,7 +3621,7 @@ function renderWeekCard(){} // removed from today screen
 
 function fetchWorldAvg(){
   var todayStr=tod();
-  sb.from('entries').select('score').eq('date',todayStr).then(function(res){
+  sb.rpc('world_entries').eq('date',todayStr).then(function(res){
     if(res.error||!res.data||!res.data.length)return;
     var avg=Math.round(res.data.reduce(function(a,b){return a+b.score;},0)/res.data.length);
     _worldAvg=avg;
