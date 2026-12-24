@@ -894,6 +894,47 @@ if('serviceWorker' in navigator){
   </div>
 </div>
 
+<script id="back-guard-js">
+/* Must stay above the main script so it sees "back" first.
+   Android "back" closes the open window instead of changing the screen underneath it */
+(function(){
+function shown(id){var e=document.getElementById(id);return !!e&&getComputedStyle(e).display!=='none';}
+function hide(id){document.getElementById(id).style.display='none';}
+function click(id){var e=document.getElementById(id);if(e)e.click();}
+// top-most first; each one is closed the same way its own X button closes it
+var LIST=[
+  ['shc',function(){var x=document.querySelector('#shc .x');if(x)x.click();}],
+  ['map-modal',function(){hide('map-modal');}],
+  ['edit-day-modal',function(){window.closeEditDay();}],
+  ['worlddays-modal',function(){hide('worlddays-modal');}],
+  ['alldays-modal',function(){hide('alldays-modal');}],
+  ['mood-info-modal',function(){hide('mood-info-modal');}],
+  ['modal',function(){click('modal-close');}]
+];
+function top(){for(var i=0;i<LIST.length;i++)if(shown(LIST[i][0]))return LIST[i];return null;}
+var guard=false,swallow=false,timer=0;
+function sync(){
+  timer=0;
+  if(swallow)return;
+  var open=!!top();
+  if(open&&!guard){guard=true;var st=history.state||{};history.pushState({screen:st.screen||'today',guard:1},'',window.location.pathname);}
+  else if(!open&&guard){guard=false;swallow=true;history.back();}
+}
+function later(){if(!timer)timer=setTimeout(sync,0);}
+window.addEventListener('popstate',function(e){
+  if(swallow){swallow=false;e.stopImmediatePropagation();later();return;}
+  var w=top();
+  if(w){guard=false;e.stopImmediatePropagation();w[1]();later();}
+  else guard=false;
+},true);
+var mo=new MutationObserver(later);
+function watch(){
+  LIST.forEach(function(x){var e=document.getElementById(x[0]);if(e)mo.observe(e,{attributes:true,attributeFilter:['style','class']});});
+  mo.observe(document.body,{childList:true}); // the share preview is added and removed
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch);else watch();
+})();
+</script>
 <script>
 (function(){
 var SUPA_URL='https://ngtgxpmzksdtoegezrfp.supabase.co';
@@ -3653,7 +3694,6 @@ function openM(date){
   else mm.style.display='none';
   var ms=el('mspecial');if(e.special){el('mtext').textContent=e.special;ms.style.display='block';}else ms.style.display='none';
   el('modal').classList.add('on');
-  history.pushState({screen:'modal'},'',window.location.pathname);
 }
 
 function makestars(){var html='';for(var i=0;i<50;i++){var x=((i*137.5)%100),y=((i*97.3)%100),sz=(i%3)+1,op=.04+(i%5)*.025;html+='<div style="position:absolute;left:'+x+'%;top:'+y+'%;width:'+sz+'px;height:'+sz+'px;border-radius:50%;background:#fff;opacity:'+op+'"></div>';}el('stars').innerHTML=html;}
@@ -4272,7 +4312,6 @@ window.openMoodInfo=function(){
   var modal=document.getElementById('mood-info-modal');
   if(!modal)return;
   modal.style.display='flex';
-  history.pushState({moodInfo:true},'','');
   if(score>=80){renderMoodInfoHigh();}else{renderMoodInfoLow();}
 };
 
