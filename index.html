@@ -2582,7 +2582,7 @@ function renderMyHistoryLocal(){
   var avg=Math.round(e.reduce(function(a,b){return a+b.score;},0)/e.length);
   var best=Math.max.apply(null,e.map(function(x){return x.score;}));
   var worst=Math.min.apply(null,e.map(function(x){return x.score;}));
-  var html='<div class="sgrid">'+[{l:t('avg'),v:avg,em:true},{l:t('days'),v:e.length,em:false},{l:t('highest'),v:best,em:true},{l:t('lowest'),v:worst,em:true}].map(function(x){var c=gc(x.v);return'<div class="sbox"><div class="lbl" style="margin-bottom:5px">'+x.l+'</div><div style="font-size:28px;font-weight:900;color:'+c+'">'+x.v+'</div><div style="font-size:17px;margin-top:4px">'+(x.em?faceImg(x.v,'1.6em'):'📅')+'</div></div>';}).join('')+'</div>';
+  var html='<div class="sgrid">'+[{l:t('avg'),v:avg,em:true},{l:t('days'),v:e.length,em:false},{l:t('highest'),v:best,em:true},{l:t('lowest'),v:worst,em:true}].map(function(x){var c=gc(x.v);return'<div class="sbox"><div class="lbl" style="margin-bottom:5px">'+x.l+'</div><div style="font-size:28px;font-weight:900;color:'+c+'">'+x.v+'</div><div style="font-size:17px;margin-top:4px">'+(x.em?faceImg(x.v,'1.6em'):'<svg width="30" height="30" viewBox="0 0 100 100" aria-hidden="true" style="vertical-align:middle"><path d="M50 6C80 6 94 24 94 54S80 94 50 94 6 84 6 54 20 6 50 6Z" fill="#8b7cf6" stroke="#14152e" stroke-width="5"/><rect x="28" y="36" width="44" height="36" rx="8" fill="#fff"/><path d="M28 49h44M39 29v12M61 29v12" stroke="#14152e" stroke-width="6" stroke-linecap="round"/><ellipse cx="30" cy="22" rx="10" ry="5" transform="rotate(-35 30 22)" fill="#fff" opacity=".5"/></svg>')+'</div></div>';}).join('')+'</div>';
 
   html+='<div class=\"card mcal\" id=\"mcal\"></div>';
 
