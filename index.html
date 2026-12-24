@@ -3606,10 +3606,31 @@ function renderStats(){
   });
 }
 
-function doCSV(){if(!window.XLSX){withXLSX(doCSV);return;}var e=allE(),rows=[['Date','Score','Special']];e.forEach(function(en){rows.push([en.date,en.score,(en.special||'').replace(/,/g,' ')]);});var ws=XLSX.utils.aoa_to_sheet(rows);
-var wb=XLSX.utils.book_new();
-XLSX.utils.book_append_sheet(wb,ws,'Happiness');
-XLSX.writeFile(wb,'happiness.xlsx')}
+var _exporting=false;
+// Reads all of the user's days from the server before writing the file (read only)
+function doCSV(){
+  if(!window.XLSX){withXLSX(doCSV);return;}
+  if(_exporting)return;
+  var all={},k;for(k in entries)if(entries[k])all[k]=entries[k];
+  function write(){
+    _exporting=false;
+    var rows=[['Date','Score','Special']];
+    Object.keys(all).sort().reverse().forEach(function(d){rows.push([d,all[d].score,(all[d].special||'').replace(/,/g,' ')]);});
+    var wb=XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'Happiness');
+    XLSX.writeFile(wb,'happiness.xlsx');
+  }
+  function fail(){_exporting=false;var x={he:'ההורדה לא הצליחה. בדקו את החיבור ונסו שוב.',en:'Download failed. Check your connection and try again.',ar:'فشل التنزيل. تحقق من الاتصال وحاول مرة أخرى.',ru:'Не удалось скачать. Проверьте подключение и попробуйте снова.',es:'La descarga falló. Revisa tu conexión e inténtalo de nuevo.',pt:'Falha no download. Verifique sua conexão e tente novamente.',fr:'Échec du téléchargement. Vérifiez votre connexion et réessayez.',de:'Download fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut.',it:'Download non riuscito. Controlla la connessione e riprova.',hi:'डाउनलोड नहीं हो सका। अपना कनेक्शन जाँचें और फिर कोशिश करें।',zh:'下载失败。请检查网络连接后重试。',ja:'ダウンロードできませんでした。接続を確認して、もう一度お試しください。',nl:'Downloaden mislukt. Controleer je verbinding en probeer opnieuw.',ptpt:'A transferência falhou. Verifique a ligação e tente novamente.',sv:'Nedladdningen misslyckades. Kontrollera anslutningen och försök igen.',da:'Download mislykkedes. Tjek din forbindelse og prøv igen.'};alert(x[currentLang]||x.en);}
+  if(!currentUser){write();return;}
+  _exporting=true;
+  (function page(from){
+    sb.from('entries').select('date,score,special').eq('user_id',currentUser.id).order('date',{ascending:false}).range(from,from+999).then(function(res){
+      if(res.error||!res.data){fail();return;}
+      res.data.forEach(function(r){all[r.date]=r;});
+      if(res.data.length===1000)page(from+1000);else write();
+    },fail);
+  })(0);
+}
 
 // STREAK
 var _srvDays={},_srvUid=null;
