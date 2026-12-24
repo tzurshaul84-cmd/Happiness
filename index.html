@@ -592,8 +592,8 @@ if('serviceWorker' in navigator){
     <div class="settings-item" id="set-export-csv">
       <div class="settings-item-icon si-teal">📊</div>
       <div class="settings-item-text">
-        <div class="settings-item-title">Export CSV</div>
-        <div class="settings-item-sub" id="set-csv-sub">הורד את כל הנתונים</div>
+        <div class="settings-item-title" id="set-export-title">הורדת הנתונים שלי</div>
+        <div class="settings-item-sub" id="set-csv-sub">קובץ אקסל עם הציונים והמלל</div>
       </div>
     </div>
     <div class="settings-item" id="set-pin-btn">
@@ -1007,7 +1007,8 @@ function applyLang(lang){
   var ids={'app-title':'appTitle','login-title':'loginTitle','login-btn-txt':'loginBtn','login-anon':'loginAnon','prof-welcome':'profWelcome','prof-sub':'profSub','prof-country-lbl':'profCountry','prof-city-lbl':'profCity','prof-status-lbl':'profStatus','prof-save-txt':'profSave','lbl-score':'score','lbl-special':'special','lbl-media':'media','uzone-txt':'upload','savebtn-txt':'save','lbl-myweek':'myweek','lbl-vs':'vs','lbl-global':'global','lbl-worldmap':'worldmap','map-modal-title':'worldmap','set-title':'setTitle','set-edit-lbl':'setEdit','set-csv-sub':'csvSub','album-btn-txt':'albumBtn','set-edit-sub':'setEditSub','set-logout-lbl':'setLogout','nav-today':'navToday','nav-world':'navWorld','nav-history':'navHistory','lbl-ai':'aiTitle','wtab-cities':'cities','wtab-countries':'countries','wtab-map':'mapTab','htab-mine':'mine','htab-world':'world','htab-stats':'stats','share-btn-txt':'share','share-modal-txt':'share','pwa-title-txt':'pwaTitle','gallery-btn-txt':'galleryBtn','mood-rec-txt':'moodRec','set-lang-lbl':'langLabel'};
   Object.keys(ids).forEach(function(id){var e2=el(id);if(e2)e2.innerHTML=L[ids[id]]||'';});
   // Update hardcoded modal titles
-  var aboutBtn=document.getElementById('about-btn');if(aboutBtn)aboutBtn.innerHTML='ℹ️ '+(L.aboutBtn||'');var sa=document.getElementById('set-about-lbl');if(sa)sa.textContent=L.aboutBtn||'About';
+  var aboutBtn=document.getElementById('about-btn');if(aboutBtn)aboutBtn.innerHTML='ℹ️ '+(L.aboutBtn||'');var xt={he:['הורדת הנתונים שלי','קובץ אקסל עם הציונים והמלל'],en:['Download my data','Excel file with your scores and notes'],ar:['تنزيل بياناتي','ملف Excel يحتوي على نتائجك وملاحظاتك'],ru:['Скачать мои данные','Файл Excel с оценками и заметками'],es:['Descargar mis datos','Archivo Excel con tus puntuaciones y notas'],pt:['Baixar meus dados','Arquivo Excel com suas notas e textos'],fr:['Télécharger mes données','Fichier Excel avec vos scores et notes'],de:['Meine Daten herunterladen','Excel-Datei mit Bewertungen und Notizen'],it:['Scarica i miei dati','File Excel con punteggi e note'],hi:['मेरा डेटा डाउनलोड करें','आपके स्कोर और नोट्स वाली Excel फ़ाइल'],zh:['下载我的数据','包含评分和笔记的 Excel 文件'],ja:['データをダウンロード','スコアとメモのExcelファイル'],nl:['Mijn gegevens downloaden','Excel-bestand met je scores en notities'],ptpt:['Transferir os meus dados','Ficheiro Excel com as pontuações e notas'],sv:['Ladda ner mina data','Excel-fil med dina poäng och anteckningar'],da:['Download mine data','Excel-fil med dine scorer og noter']};var xv=xt[lang]||xt.he;var xa=document.getElementById('set-export-title'),xb=document.getElementById('set-csv-sub');if(xa)xa.textContent=xv[0];if(xb)xb.textContent=xv[1];
+  var sa=document.getElementById('set-about-lbl');if(sa)sa.textContent=L.aboutBtn||'About';
   var mapTapHint=document.getElementById('map-tap-hint');if(mapTapHint)mapTapHint.textContent=L.mapTap||'';
   var mapZoomHint=document.getElementById('map-zoom-hint');if(mapZoomHint)mapZoomHint.textContent=L.mapZoom||'';
   var galleryTitle=document.getElementById('gallery-title');if(galleryTitle)galleryTitle.textContent=L.galleryBtn||'Gallery';
