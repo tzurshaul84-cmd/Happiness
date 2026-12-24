@@ -5613,8 +5613,8 @@ function build(){
     var avg=Math.round(list.reduce(function(a,e){return a+e.score;},0)/list.length);
     var name=months[i].toLocaleDateString(loc(),{month:'long',year:'numeric'});
     var slides=[{avg:avg,count:list.length,month:name},{day:best(list),label:x[2]}];
-    var pics=list.filter(function(e){return e.media_url&&!isVideo(e.media_url);}).sort(function(a,b){return b.score-a.score;}).slice(0,4);
-    if(pics.length>=2)slides.push({pics:pics,month:name});
+    var pics=list.filter(function(e){return e.media_url&&!isVideo(e.media_url);}).sort(function(a,b){return a.date.localeCompare(b.date);});
+    for(var p4=0;p4<pics.length;p4+=4)slides.push({pics:pics.slice(p4,p4+4),month:name});
     out.push({id:'recap',name:x[3],sig:pre+':'+list.length,avg:avg,slides:slides});
     break;
   }
@@ -5717,7 +5717,8 @@ function show(){
     var g=node('div','grid');
     sl.pics.forEach(function(p){
       var tile=node('div','tile'),im=node('img'),cap=node('div','cap'),n=node('b');n.innerHTML=faceImg(p.score)+' '+Number(p.score);
-      im.alt='';im.src=p.media_url;n.style.color=gc(p.score);n.dir='ltr';
+      var when=node('small','',Number(p.date.slice(8,10))+'.'+Number(p.date.slice(5,7)));when.dir='ltr';tile.appendChild(when);
+      im.alt='';im.src=p.media_url.replace('/image/upload/','/image/upload/w_700,c_limit,q_auto/');n.style.color=gc(p.score);n.dir='ltr';
       cap.appendChild(n);
       if(p.special){var tt=node('span','',p.special);tt.dir='auto';cap.appendChild(tt);}
       tile.appendChild(im);tile.appendChild(cap);g.appendChild(tile);
@@ -6602,6 +6603,9 @@ function renderGallery_OLD_DISABLED(){
 #memv .txt{font-size:18px;line-height:1.6;max-height:22vh;overflow:hidden;white-space:pre-wrap;word-break:break-word;max-width:100%}
 #memv .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;flex:1;min-height:0;grid-auto-rows:1fr}
 #memv .tile{position:relative;min-height:0;border-radius:14px;overflow:hidden}
+#memv .tile:only-child{grid-column:1/-1}
+#memv .tile:nth-child(3):last-child{grid-column:1/-1}
+#memv .tile small{z-index:1;position:absolute;top:6px;right:6px;background:#000a;border-radius:8px;padding:2px 7px;font-size:12px;font-weight:700}
 #memv .tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 #memv .cap{position:absolute;left:0;right:0;bottom:0;padding:22px 8px 8px;background:linear-gradient(transparent,#000d 45%);display:flex;flex-direction:column;align-items:center;gap:2px}
 #memv .cap b{font-size:20px;font-weight:900}
