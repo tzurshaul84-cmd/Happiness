@@ -3695,7 +3695,7 @@ function renderStreak(){
   for(var i=0;i<7;i++){
     var d=new Date(now);d.setDate(now.getDate()-back+i);
     var v=info.days[dayKey(d)];
-    dots+='<span class="stk-day'+(i===back?' today':'')+(i>back?' future':'')+'"><i'+(v!==undefined?' class="on" style="background:'+gc(v)+'"':'')+'>'+(v!==undefined?'\u2713':'')+'</i><small>'+wd.format(d)+'</small></span>';
+    dots+='<span class="stk-day'+(i===back?' today':'')+(i>back?' future':'')+'"><i'+(v!==undefined?' class="on" style="background:'+gc(v)+'"':'')+'>'+(v!==undefined?window.faceImg(v,'30px'):'')+'</i><small>'+wd.format(d)+'</small></span>';
   }
   box.dir=(currentLang==='he'||currentLang==='ar')?'rtl':'ltr';
   box.innerHTML='<div class="stk-top"><span class="stk-fire'+(info.cur?'':' off')+'">\u{1F525}</span>'
@@ -6022,8 +6022,9 @@ function renderGallery_OLD_DISABLED(){
     var k=pt(A0+SW*v/100);knob.setAttribute('cx',k[0]);knob.setAttribute('cy',k[1]);knob.setAttribute('stroke',col(v));
     document.getElementById('dial-num').textContent=v;
     document.getElementById('dial-num').style.color=col(v);
-    var fe=document.getElementById('dial-emoji'),fh=window.faceImg(v,'1.7em');if(fe.getAttribute('data-f')!==fh){fe.innerHTML=fh;fe.setAttribute('data-f',fh);}
+    var fe=document.getElementById('dial-emoji'),fh=window.faceImg(v,'82px');if(fe.getAttribute('data-f')!==fh){fe.innerHTML=fh;fe.setAttribute('data-f',fh);}
     document.getElementById('dial-glow').style.background=col(v);
+    document.getElementById('s-today').style.setProperty('--mood',col(v));
   }
   new MutationObserver(draw).observe(num,{childList:true,characterData:true,subtree:true});
   draw();
@@ -6685,4 +6686,21 @@ function renderGallery_OLD_DISABLED(){
 .hdr #gear-btn{width:42px;height:42px;font-size:19px}
 .hdr #album-btn{min-height:38px;padding:6px 16px!important;font-size:13px!important;margin-top:8px!important;color:#cfd2ff!important;border-color:#4a4d80!important;display:flex!important;width:fit-content}
 .hdr .hsub{margin-top:2px}
+</style>
+<style id="own-language">
+/* Shapes taken from the mood faces: soft blobs, a glint of light, and today's colour */
+#s-today{--mood:#00d4ff}
+#s-today .card{border-radius:30px;border:none;box-shadow:inset 0 1.5px 0 #ffffff17,0 10px 24px #0005}
+#s-today #stk{background:linear-gradient(180deg,#1d1e40,#141530)}
+#s-today .mood-card{background:#151630;background:radial-gradient(120% 85% at 50% 0%,color-mix(in srgb,var(--mood) 24%,#191a38),#11122a 72%)}
+#s-today .stk-day i{width:28px;height:28px;border-radius:50% 50% 46% 46%}
+#s-today .stk-day i.on{background:none!important}
+#s-today .stk-day.today i{outline:2px solid var(--mood);outline-offset:3px}
+@media (max-width:340px){#s-today #stk{padding-left:8px;padding-right:8px;gap:6px}#s-today .stk-day i{width:22px;height:22px}#s-today .stk-day i img{width:23px!important;height:23px!important}}
+#s-today #dial-emoji{filter:drop-shadow(0 8px 14px #0007)}
+#s-today textarea{border-radius:28px;border-end-end-radius:8px;border:2px solid #2a2a4a;border-color:color-mix(in srgb,var(--mood) 35%,#2a2a4a);background:#15162f;padding:16px 18px}
+#s-today #btn-gallery,#s-today #btn-camera,#s-today #savebtn{border-radius:999px!important;box-shadow:inset 0 2px 0 #ffffff33,inset 0 -4px 0 #0004,0 8px 18px #0005}
+#s-today #btn-gallery,#s-today #btn-camera{background:#25264c!important;border:none!important;color:#fff!important}
+#s-today #savebtn{position:relative;padding:17px;font-size:18px}
+#s-today #savebtn::before{content:"";position:absolute;top:8px;right:26px;width:30px;height:9px;border-radius:50%;background:#fff;opacity:.45;transform:rotate(12deg)}
 </style>
