@@ -894,6 +894,21 @@ if('serviceWorker' in navigator){
   </div>
 </div>
 
+<script id="faces-js">
+/* Our own mood faces. The emoji stays as alt text and in shared text messages. */
+(function(){
+var SVG=["<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\" width=\"240\" height=\"240\"><defs><linearGradient id=\"gff4d6d0\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\".4\" stop-color=\"#ff4d6d\"/><stop offset=\"1\" stop-color=\"#d61f48\"/></linearGradient></defs><path d=\"M60 8C86 8 110 52 108 78C106 102 88 110 60 110C32 110 14 102 12 78C10 52 34 8 60 8Z\" fill=\"url(#gff4d6d0)\" stroke=\"#161a35\" stroke-width=\"5\"/><path d=\"M27 39q7-15 20-20\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".55\" stroke-width=\"6\" stroke-linecap=\"round\"/><ellipse cx=\"27\" cy=\"73\" rx=\"8\" ry=\"5.5\" fill=\"#ff5a5f\" opacity=\".32\"/><ellipse cx=\"93\" cy=\"73\" rx=\"8\" ry=\"5.5\" fill=\"#ff5a5f\" opacity=\".32\"/><path d=\"M32 58q9 9 18 0M70 58q9 9 18 0\" fill=\"none\" stroke=\"#161a35\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M45 88q15-15 30 0\" fill=\"none\" stroke=\"#161a35\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\" width=\"240\" height=\"240\"><defs><linearGradient id=\"gff8f451\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\".4\" stop-color=\"#ff8f45\"/><stop offset=\"1\" stop-color=\"#ee6412\"/></linearGradient></defs><path d=\"M60 9C88 9 108 44 108 72C108 98 90 110 60 110C30 110 12 98 12 72C12 44 32 9 60 9Z\" fill=\"url(#gff8f451)\" stroke=\"#161a35\" stroke-width=\"5\"/><path d=\"M27 39q7-15 20-20\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".55\" stroke-width=\"6\" stroke-linecap=\"round\"/><ellipse cx=\"27\" cy=\"73\" rx=\"8\" ry=\"5.5\" fill=\"#ff5a5f\" opacity=\".32\"/><ellipse cx=\"93\" cy=\"73\" rx=\"8\" ry=\"5.5\" fill=\"#ff5a5f\" opacity=\".32\"/><path d=\"M31 55h19M70 55h19\" fill=\"none\" stroke=\"#161a35\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"41\" cy=\"60\" r=\"4.5\" fill=\"#161a35\"/><circle cx=\"79\" cy=\"60\" r=\"4.5\" fill=\"#161a35\"/><path d=\"M46 82h28\" fill=\"none\" stroke=\"#161a35\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\" width=\"240\" height=\"240\"><defs><linearGradient id=\"gffd93d2\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\".4\" stop-color=\"#ffd93d\"/><stop offset=\"1\" stop-color=\"#f5b700\"/></linearGradient></defs><path d=\"M60 9C96 9 110 30 110 62C110 96 92 110 60 110C28 110 10 96 10 62C10 30 24 9 60 9Z\" fill=\"url(#gffd93d2)\" stroke=\"#161a35\" stroke-width=\"5\"/><path d=\"M27 39q7-15 20-20\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".55\" stroke-width=\"6\" stroke-linecap=\"round\"/><ellipse cx=\"27\" cy=\"73\" rx=\"8\" ry=\"5.5\" fill=\"#ff5a5f\" opacity=\".32\"/><ellipse cx=\"93\" cy=\"73\" rx=\"8\" ry=\"5.5\" fill=\"#ff5a5f\" opacity=\".32\"/><circle cx=\"42\" cy=\"57\" r=\"6\" fill=\"#161a35\"/><circle cx=\"78\" cy=\"57\" r=\"6\" fill=\"#161a35\"/><path d=\"M45 79q15 12 30 0\" fill=\"none\" stroke=\"#161a35\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\" width=\"240\" height=\"240\"><defs><linearGradient id=\"g38dcff3\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\".4\" stop-color=\"#38dcff\"/><stop offset=\"1\" stop-color=\"#00a8d6\"/></linearGradient></defs><path d=\"M60 9C90 9 110 30 110 60C110 90 90 110 60 110C30 110 10 90 10 60C10 30 30 9 60 9Z\" fill=\"url(#g38dcff3)\" stroke=\"#161a35\" stroke-width=\"5\"/><path d=\"M27 39q7-15 20-20\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".55\" stroke-width=\"6\" stroke-linecap=\"round\"/><ellipse cx=\"27\" cy=\"73\" rx=\"8\" ry=\"5.5\" fill=\"#ff5a5f\" opacity=\".32\"/><ellipse cx=\"93\" cy=\"73\" rx=\"8\" ry=\"5.5\" fill=\"#ff5a5f\" opacity=\".32\"/><path d=\"M32 60q9-11 18 0M70 60q9-11 18 0\" fill=\"none\" stroke=\"#161a35\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M42 76q18 20 36 0\" fill=\"none\" stroke=\"#161a35\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 120 120\" width=\"240\" height=\"240\"><defs><linearGradient id=\"g3dffa44\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\".4\" stop-color=\"#3dffa4\"/><stop offset=\"1\" stop-color=\"#0bcf74\"/></linearGradient></defs><path d=\"M60 9C90 9 110 30 110 60C110 90 90 110 60 110C30 110 10 90 10 60C10 30 30 9 60 9Z\" fill=\"url(#g3dffa44)\" stroke=\"#161a35\" stroke-width=\"5\"/><path d=\"M27 39q7-15 20-20\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".55\" stroke-width=\"6\" stroke-linecap=\"round\"/><ellipse cx=\"27\" cy=\"73\" rx=\"8\" ry=\"5.5\" fill=\"#ff5a5f\" opacity=\".32\"/><ellipse cx=\"93\" cy=\"73\" rx=\"8\" ry=\"5.5\" fill=\"#ff5a5f\" opacity=\".32\"/><path d=\"M31 56q10-13 20 0M69 56q10-13 20 0\" fill=\"none\" stroke=\"#161a35\" stroke-width=\"5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M36 70h48q-3 28-24 28t-24-28z\" fill=\"#161a35\" stroke=\"#161a35\" stroke-width=\"4\" stroke-linejoin=\"round\"/><path d=\"M47 90q13-10 26 0q-13 10-26 0z\" fill=\"#ff7a8a\"/></svg>"];
+var URLS=SVG.map(function(x){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(x);});
+var ALT=['😞','😕','😐','🙂','😄'];
+function level(s){return s<=20?0:s<=40?1:s<=60?2:s<=80?3:4;}
+window.faceImg=function(s,size){
+  var i=level(s);size=size||'1.25em';
+  return '<img class="face" alt="'+ALT[i]+'" src="'+URLS[i]+'" style="width:'+size+'!important;height:'+size+'!important;position:static!important;display:inline-block!important;vertical-align:-.25em;object-fit:contain!important;border-radius:0!important;margin:0!important">';
+};
+var cache=URLS.map(function(u){var im=new Image();im.src=u;return im;});
+window.faceCanvas=function(s){var im=cache[level(s)];return im.complete&&im.naturalWidth?im:null;};
+})();
+</script>
 <script id="back-guard-js">
 /* Must stay above the main script so it sees "back" first.
    Android "back" closes the open window instead of changing the screen underneath it */
@@ -1225,7 +1240,7 @@ window.openEditDay = function(){
   var c = e.score>=80?'#00ff88':e.score>=60?'#ffcc00':'#ff6b6b';
   el('edit-score-val').textContent = e.score;
   el('edit-score-val').style.color = c;
-  el('edit-score-emoji').textContent = ge(e.score);
+  el('edit-score-emoji').innerHTML = faceImg(e.score);
   el('edit-special-input').value = e.special || '';
   el('edit-status').textContent = '';
 
@@ -1705,7 +1720,7 @@ function loadProfile(){
 function updateUI(s){
   curScore=parseInt(s);var c=gc(curScore);
   el('snum').textContent=curScore;el('snum').style.color=c;
-  el('semoji').textContent=ge(curScore);
+  el('semoji').innerHTML=faceImg(curScore,'1.5em');
   el('slabel').textContent=gl(curScore);el('slabel').style.color=c;
   el('savebtn').style.background=gg(curScore);el('savebtn').style.color=curScore>=60?'#000':'#fff';
   var r=42,circ=2*Math.PI*r,dash=(curScore/100)*circ;
@@ -2408,7 +2423,7 @@ function loadWorldData(){
     
     var avg=Math.round(data.reduce(function(a,b){return a+b.score;},0)/data.length);
     el('gnum').textContent=avg;el('gnum').style.color=gc(avg);
-    el('gtotal').textContent=data.length+' '+ge(avg)+' '+t('entries');
+    el('gtotal').innerHTML=Number(data.length)+' '+faceImg(avg)+' '+t('entries');
     var cityMap={},countryMap={};
     data.forEach(function(d){
       var city=d.city||(currentLang==='he'?'לא ידוע':'Unknown');
@@ -2537,7 +2552,7 @@ function renderMyHistoryLocal(){
   var avg=Math.round(e.reduce(function(a,b){return a+b.score;},0)/e.length);
   var best=Math.max.apply(null,e.map(function(x){return x.score;}));
   var worst=Math.min.apply(null,e.map(function(x){return x.score;}));
-  var html='<div class="sgrid">'+[{l:t('avg'),v:avg,em:true},{l:t('days'),v:e.length,em:false},{l:t('highest'),v:best,em:true},{l:t('lowest'),v:worst,em:true}].map(function(x){var c=gc(x.v);return'<div class="sbox"><div class="lbl" style="margin-bottom:5px">'+x.l+'</div><div style="font-size:28px;font-weight:900;color:'+c+'">'+x.v+'</div><div style="font-size:17px;margin-top:4px">'+(x.em?ge(x.v):'📅')+'</div></div>';}).join('')+'</div>';
+  var html='<div class="sgrid">'+[{l:t('avg'),v:avg,em:true},{l:t('days'),v:e.length,em:false},{l:t('highest'),v:best,em:true},{l:t('lowest'),v:worst,em:true}].map(function(x){var c=gc(x.v);return'<div class="sbox"><div class="lbl" style="margin-bottom:5px">'+x.l+'</div><div style="font-size:28px;font-weight:900;color:'+c+'">'+x.v+'</div><div style="font-size:17px;margin-top:4px">'+(x.em?faceImg(x.v,'1.6em'):'📅')+'</div></div>';}).join('')+'</div>';
 
   html+='<div class=\"card mcal\" id=\"mcal\"></div>';
 
@@ -3685,7 +3700,7 @@ function resetUpload(){curMedia=null;curMediaType=null;el('uarea').innerHTML='<d
 function openM(date){
   var e=entries[date];if(!e)return;modalDate=date;var c=gc(e.score);
   el('mdate').textContent=fl(date);el('mscore').textContent=e.score;el('mscore').style.color=c;
-  el('mlabel').textContent=gl(e.score)+' '+ge(e.score);el('mlabel').style.color=c;
+  el('mlabel').innerHTML=gl(e.score)+' '+faceImg(e.score);el('mlabel').style.color=c;
   var mm=el('mmedia');
   var mediaSrc=e.media_url||(e.mediaType==='image'?e.mediaPreview:null);
   var mediaVideo=!e.media_url&&e.mediaType==='video'?e.mediaPreview:null;
@@ -4406,7 +4421,7 @@ function _renderGalleryModal(idx){
   } else if(e.mediaType==='video'&&e.mediaPreview){
     mediaEl.innerHTML='<video src="'+e.mediaPreview+'" controls style="width:100%;display:block"></video>';
   } else {
-    mediaEl.innerHTML='<div style="width:100%;height:160px;background:linear-gradient(135deg,'+c+'22,'+c+'44);display:flex;align-items:center;justify-content:center;font-size:70px">'+ge(e.score)+'</div>';
+    mediaEl.innerHTML='<div style="width:100%;height:160px;background:linear-gradient(135deg,'+c+'22,'+c+'44);display:flex;align-items:center;justify-content:center;font-size:70px">'+faceImg(e.score)+'</div>';
   }
   // Format date nicely
   var d=new Date(e.date+'T12:00:00');
@@ -4415,7 +4430,7 @@ function _renderGalleryModal(idx){
   document.getElementById('gitem-date').textContent=dateStr;
   document.getElementById('gitem-score').textContent=e.score;
   document.getElementById('gitem-score').style.color=c;
-  document.getElementById('gitem-emoji').textContent=ge(e.score);
+  document.getElementById('gitem-emoji').innerHTML=faceImg(e.score);
   var sp=document.getElementById('gitem-special');
   if(e.special){sp.textContent=e.special;sp.style.display='block';}else sp.style.display='none';
   // Update nav arrows
@@ -4493,7 +4508,7 @@ window.renderGallery=function(){
     });
     if(!filtered.length){grid.innerHTML='<div style="color:#66a;font-size:14px;text-align:center;grid-column:1/-1;padding:40px">אין ימים בטווח זה</div>';return;}
     var scores={1:'😢',2:'😢',3:'😟',4:'😟',5:'😐',6:'😐',7:'🙂',8:'🙂',9:'😊',10:'😁'};
-    function getEmoji(s){return scores[Math.ceil(s/10)]||'😐';}
+    function getEmoji(s){return faceImg(s);}
     function getColor(s){if(s>=80)return'#00ff88';if(s>=60)return'#ffaa00';if(s>=40)return'#ff6644';return'#ff2244';}
     grid.innerHTML=filtered.map(function(e,i){
       var c=getColor(e.score);
@@ -4538,7 +4553,7 @@ window.openAllDays=function(){
       +'</div>'
       +'<div style="text-align:center">'
       +'<div style="font-size:22px;font-weight:900;color:'+c+'">'+en.score+'</div>'
-      +'<div style="font-size:14px">'+ge(en.score)+'</div>'
+      +'<div style="font-size:14px">'+faceImg(en.score,'1.6em')+'</div>'
       +'</div></div>';
   }).join('');
   document.getElementById('alldays-content').innerHTML=html;
@@ -4752,7 +4767,7 @@ window._drawMap=function(cm){
 var _abAll=[], _abSelected=[], _albPages=[], _albCur=0, _abBusy=false;
 
 function abColor(s){return s>=80?'#27ae60':s>=60?'#e67e22':s>=40?'#c0392b':'#8e44ad';}
-function abEmoji(s){if(s>=90)return'😁';if(s>=80)return'😊';if(s>=70)return'🙂';if(s>=60)return'😐';if(s>=50)return'😟';if(s>=40)return'😞';return'😢';}
+function abEmoji(s){return faceImg(s);}
 function abDateStr(d){return d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4);}
 function abDateFull(d){
   try{
@@ -5499,7 +5514,7 @@ function draw(score,date,photo){
   c.lineCap='round';c.lineWidth=photo?30:46;
   c.beginPath();c.arc(W/2,cy,R,a0,a0+full);c.strokeStyle='#23254d';c.stroke();
   c.save();c.shadowColor=col;c.shadowBlur=35;c.beginPath();c.arc(W/2,cy,R,a0,a0+full*Math.max(score,1)/100);c.strokeStyle=col;c.stroke();c.restore();
-  text(ge(score),cy-R*.48,R*.34,'#fff');
+  var fc=faceCanvas(score),fz=R*.48;if(fc)c.drawImage(fc,W/2-fz/2,cy-R*.48-fz/2,fz,fz);else text(ge(score),cy-R*.48,R*.34,'#fff');
   text(String(score),cy+R*.07,R*.62,col,900);
   text(gl(score),cy+R*.55,R*.17,'#ffffff');
   var streak=(date===tod()&&typeof streakInfo==='function')?streakInfo().cur:0;
@@ -5695,13 +5710,13 @@ function show(){
       else{media=node('img','pic');media.alt='';}
       media.onerror=function(){media.remove();};media.src=d.media_url;body.appendChild(media);
     }
-    var sc=node('div','score'+(d.media_url?'':' big'),ge(d.score)+' '+d.score);sc.style.color=color;sc.dir='ltr';body.appendChild(sc);
+    var sc=node('div','score'+(d.media_url?'':' big'));sc.innerHTML=faceImg(d.score,'.9em')+' '+Number(d.score);sc.style.color=color;sc.dir='ltr';body.appendChild(sc);
     if(d.special){var t1=node('div','txt',d.special);t1.dir='auto';body.appendChild(t1);}
   }else if(sl.pics){
     color='#a855f7';
     var g=node('div','grid');
     sl.pics.forEach(function(p){
-      var tile=node('div','tile'),im=node('img'),cap=node('div','cap'),n=node('b','',ge(p.score)+' '+p.score);
+      var tile=node('div','tile'),im=node('img'),cap=node('div','cap'),n=node('b');n.innerHTML=faceImg(p.score)+' '+Number(p.score);
       im.alt='';im.src=p.media_url;n.style.color=gc(p.score);n.dir='ltr';
       cap.appendChild(n);
       if(p.special){var tt=node('span','',p.special);tt.dir='auto';cap.appendChild(tt);}
@@ -5712,7 +5727,7 @@ function show(){
     color=gc(sl.avg);
     body.appendChild(node('div','',x[4]));
     var av=node('div','score big',sl.avg);av.style.color=color;body.appendChild(av);
-    body.appendChild(node('div','score',ge(sl.avg)));
+    var af=node('div','score');af.innerHTML=faceImg(sl.avg);body.appendChild(af);
     body.appendChild(node('div','txt',x[5]+': '+sl.count));
   }
   o.style.background='radial-gradient(circle at 50% 35%,'+color+'33,#07070f 70%)';
@@ -5881,7 +5896,7 @@ function renderGallery_OLD_DISABLED(){
   var grid=document.getElementById('gallery-grid');
   if(!filtered.length){grid.innerHTML='<div style="color:#66a;font-size:14px;text-align:center;grid-column:1/-1;padding:40px">אין ימים בטווח זה</div>';return;}
   var scores={1:'😢',2:'😢',3:'😟',4:'😟',5:'😐',6:'😐',7:'🙂',8:'🙂',9:'😊',10:'😁'};
-  function getEmoji(s){return scores[Math.ceil(s/10)]||'😐';}
+  function getEmoji(s){return faceImg(s);}
   function getColor(s){if(s>=80)return'#00ff88';if(s>=60)return'#ffaa00';if(s>=40)return'#ff6644';return'#ff2244';}
   grid.innerHTML=filtered.map(function(e){
     var c=getColor(e.score);
@@ -5943,7 +5958,7 @@ function renderGallery_OLD_DISABLED(){
     var k=pt(A0+SW*v/100);knob.setAttribute('cx',k[0]);knob.setAttribute('cy',k[1]);knob.setAttribute('stroke',col(v));
     document.getElementById('dial-num').textContent=v;
     document.getElementById('dial-num').style.color=col(v);
-    document.getElementById('dial-emoji').textContent=emo(v);
+    var fe=document.getElementById('dial-emoji'),fh=window.faceImg(v,'1.7em');if(fe.getAttribute('data-f')!==fh){fe.innerHTML=fh;fe.setAttribute('data-f',fh);}
     document.getElementById('dial-glow').style.background=col(v);
   }
   new MutationObserver(draw).observe(num,{childList:true,characterData:true,subtree:true});
