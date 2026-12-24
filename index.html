@@ -607,6 +607,13 @@ if('serviceWorker' in navigator){
         <div class="settings-item-title" style="color:#ff4466" id="set-logout-lbl">התנתק</div>
       </div>
     </div>
+    <div class="settings-item" id="set-about-btn" style="cursor:pointer" onclick="window._aboutFromSettings=true;window.openAbout()">
+      <div class="settings-item-icon si-blue">ℹ️</div>
+      <div class="settings-item-text">
+        <div class="settings-item-title" id="set-about-lbl"></div>
+      </div>
+      <div style="color:#446">›</div>
+    </div>
     <div style="font-size:11px;color:rgba(255,255,255,0.12);text-align:center;margin-top:8px">v7.0</div>
   </div>
 </div>
@@ -719,8 +726,9 @@ if('serviceWorker' in navigator){
   <div class="hdr">
     <div>
       <div style="display:flex;align-items:center;gap:8px"><div class="htitle" id="app-title">מדד האושר 🌍</div><span class="online-dot" id="onlinedot" style="width:12px;height:12px;flex-shrink:0"></span></div>
-      <button id="album-btn" style="background:#1a1a35;border:1px solid #2a2a4a;border-radius:20px;color:#88c;font-family:Heebo,sans-serif;font-size:11px;font-weight:700;padding:4px 10px;cursor:pointer;margin-top:4px;display:inline-flex;align-items:center;gap:4px">📸 <span id="album-btn-txt">להכנת אלבום</span></button>
+      
       <div class="hsub" id="hdate"></div>
+      <button id="album-btn" style="background:#1a1a35;border:1px solid #2a2a4a;border-radius:20px;color:#88c;font-family:Heebo,sans-serif;font-size:11px;font-weight:700;padding:4px 10px;cursor:pointer;margin-top:4px;display:inline-flex;align-items:center;gap:4px">📸 <span id="album-btn-txt">להכנת אלבום</span></button>
     </div>
     <div style="display:flex;flex-direction:column;gap:5px;align-items:flex-end">
       <div style="display:flex;gap:6px;align-items:center">
@@ -996,7 +1004,7 @@ function applyLang(lang){
   var ids={'app-title':'appTitle','login-title':'loginTitle','login-btn-txt':'loginBtn','login-anon':'loginAnon','prof-welcome':'profWelcome','prof-sub':'profSub','prof-country-lbl':'profCountry','prof-city-lbl':'profCity','prof-status-lbl':'profStatus','prof-save-txt':'profSave','lbl-score':'score','lbl-special':'special','lbl-media':'media','uzone-txt':'upload','savebtn-txt':'save','lbl-myweek':'myweek','lbl-vs':'vs','lbl-global':'global','lbl-worldmap':'worldmap','map-modal-title':'worldmap','set-title':'setTitle','set-edit-lbl':'setEdit','set-csv-sub':'csvSub','album-btn-txt':'albumBtn','set-edit-sub':'setEditSub','set-logout-lbl':'setLogout','nav-today':'navToday','nav-world':'navWorld','nav-history':'navHistory','lbl-ai':'aiTitle','wtab-cities':'cities','wtab-countries':'countries','wtab-map':'mapTab','htab-mine':'mine','htab-world':'world','htab-stats':'stats','share-btn-txt':'share','share-modal-txt':'share','pwa-title-txt':'pwaTitle','gallery-btn-txt':'galleryBtn','mood-rec-txt':'moodRec','set-lang-lbl':'langLabel'};
   Object.keys(ids).forEach(function(id){var e2=el(id);if(e2)e2.innerHTML=L[ids[id]]||'';});
   // Update hardcoded modal titles
-  var aboutBtn=document.getElementById('about-btn');if(aboutBtn)aboutBtn.innerHTML='ℹ️ '+(L.aboutBtn||'');
+  var aboutBtn=document.getElementById('about-btn');if(aboutBtn)aboutBtn.innerHTML='ℹ️ '+(L.aboutBtn||'');var sa=document.getElementById('set-about-lbl');if(sa)sa.textContent=L.aboutBtn||'About';
   var mapTapHint=document.getElementById('map-tap-hint');if(mapTapHint)mapTapHint.textContent=L.mapTap||'';
   var mapZoomHint=document.getElementById('map-zoom-hint');if(mapZoomHint)mapZoomHint.textContent=L.mapZoom||'';
   var galleryTitle=document.getElementById('gallery-title');if(galleryTitle)galleryTitle.textContent=L.galleryBtn||'Gallery';
@@ -3798,7 +3806,7 @@ window.addEventListener('popstate',function(e){
   } else if(s.screen==='modal'){
     var mbg2=el('modal');if(mbg2)mbg2.classList.remove('on');
   } else if(s.screen==='settings'){
-    var sp2=el('settings-panel');if(sp2)sp2.classList.remove('on');
+    var sp2=el('settings-panel');if(sp2&&!window._aboutFromSettings)sp2.classList.remove('on');window._aboutFromSettings=false;
   } else if(s.screen==='world'){
     var _abmw=document.getElementById('album-builder-modal');if(_abmw)_abmw.style.display='none';
     var _avmw=document.getElementById('album-viewer-modal');if(_avmw)_avmw.style.display='none';
@@ -6612,4 +6620,11 @@ function renderGallery_OLD_DISABLED(){
 #memv .cap span{font-size:13px;line-height:1.35;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;word-break:break-word}
 #memv .share{margin:6px 18px 22px;border:none;border-radius:14px;padding:13px;background:#ffffff1a;color:#fff;font-family:Heebo,sans-serif;font-size:14px;font-weight:900;cursor:pointer;position:relative;z-index:2}
 @keyframes memin{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+</style>
+<style id="header-design">
+/* About moved into settings; the streak already has its own card */
+.hdr #about-btn,.hdr #streak{display:none!important}
+.hdr #gear-btn{width:42px;height:42px;font-size:19px}
+.hdr #album-btn{min-height:38px;padding:6px 16px!important;font-size:13px!important;margin-top:8px!important;color:#cfd2ff!important;border-color:#4a4d80!important;display:flex!important;width:fit-content}
+.hdr .hsub{margin-top:2px}
 </style>
