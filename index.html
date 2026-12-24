@@ -2385,7 +2385,7 @@ function rankHtml(list,mine){
     var col=gc(c.s),medal=['\u{1F947}','\u{1F948}','\u{1F949}'][i];
     return'<div class="wrow'+(i===me?' me':'')+'"><div class="wrank">'+(medal||(i+1))+'</div><div class="wflag">'+c.f+'</div>'
       +'<div class="wbody"><div class="wname">'+esc(c.n)+' <small>('+c.p+')</small></div><div class="wbar"><i style="width:'+c.s+'%;background:'+col+'"></i></div></div>'
-      +'<div class="wscore" style="color:'+col+'">'+c.s+'</div></div>';
+      +'<div class="wscore" style="color:'+col+'">'+faceImg(c.s,'28px')+' '+c.s+'</div></div>';
   }
   var html=list.slice(0,10).map(row).join('');
   if(me>=10)html+='<div class="wsep">\u22EF</div>'+row(list[me],me);
@@ -6703,4 +6703,15 @@ function renderGallery_OLD_DISABLED(){
 #s-today #btn-gallery,#s-today #btn-camera{background:#25264c!important;border:none!important;color:#fff!important}
 #s-today #savebtn{position:relative;padding:17px;font-size:18px}
 #s-today #savebtn::before{content:"";position:absolute;top:8px;right:26px;width:30px;height:9px;border-radius:50%;background:#fff;opacity:.45;transform:rotate(12deg)}
+/* Archive and World: the same soft shapes */
+#s-history .card,#s-history .sbox,#s-world .card{border-radius:28px;border:none;box-shadow:inset 0 1.5px 0 #ffffff17,0 10px 24px #0005}
+#h-mine .sbox{border-radius:26px 26px 22px 22px;background:linear-gradient(180deg,#1d1e40,#141530)}
+#h-mine .sbox>div:last-child{display:block;margin-top:2px!important}
+#h-mine .sbox>div:last-child img{width:30px!important;height:30px!important}
+#h-mine .mcal-day{border-radius:48% 48% 40% 40%}
+#h-mine .mcal-day.has{box-shadow:inset 0 2px 0 #ffffff55,inset 0 -3px 0 #0002}
+#s-history .wrow,#s-world .wrow,#s-history .lrow,#s-world .lrow{border-radius:999px}
+#s-history input,#s-history .stab,#s-world .stab{border-radius:999px!important}
+#s-history>div:first-child>button{border-radius:999px!important}
+#s-history #h-mine button:not(.mcal-day),#s-history #h-world button,#s-history #h-stats button{border-radius:999px!important}
 </style>
