@@ -2427,7 +2427,7 @@ function loadWorldData(){
   el('gnum').style.color='#00d4ff';
   el('gtotal').textContent=t('loading');
   var todayStr=tod();
-  sb.rpc('world_entries').order('date',{ascending:false}).limit(3650).then(function(res){
+  sb.rpc('world_entries').order('date',{ascending:false}).limit(3650).then(function(res){cleanPlaces(res);
     worldDataLoading=false;
     if(res.error||!res.data){el('gnum').textContent='--';el('gtotal').textContent=t('nodata');el('wcities').innerHTML='<div class="empty">🌍<br>'+t('nodataFirst').replace('\\n','<br>')+'</div>';el('wcountries').innerHTML='<div class="empty">'+t('nodata')+'</div>';renderMap({});return;}
     var data=res.data.filter(function(d){return String(d.date).slice(0,10)===todayStr;});
@@ -2503,6 +2503,13 @@ function renderMap(cm){
     document.head.appendChild(s2);
   };
   document.head.appendChild(s1);
+}
+
+// Text written by someone else must never be read as HTML
+function plainText(x){return String(x==null?'':x).replace(/</g,'\u2039').replace(/>/g,'\u203a').replace(/"/g,'\u2033').replace(/\\/g,'/');}
+function cleanPlaces(res){
+  (res&&res.data||[]).forEach(function(d){if(d.city)d.city=plainText(d.city);if(d.country)d.country=plainText(d.country);});
+  return res;
 }
 
 // Saves a shared album/report under an unguessable id made here, so the table never needs to be readable
@@ -2863,7 +2870,7 @@ function renderMyHistoryLocal(){
 
 function renderWorldArchive(){
   var hw=el('h-world');hw.innerHTML='<div style="color:#88c;font-size:13px">'+t('loading')+'</div>';
-  sb.rpc('world_entries').order('date',{ascending:false}).limit(3650).then(function(res){
+  sb.rpc('world_entries').order('date',{ascending:false}).limit(3650).then(function(res){cleanPlaces(res);
     if(res.error||!res.data||!res.data.length){hw.innerHTML='<div class="empty">'+t('nodata')+'</div>';return;}
     var byDate={};
     res.data.forEach(function(d){if(!byDate[d.date])byDate[d.date]={scores:[],cities:{}};byDate[d.date].scores.push(d.score);if(d.city){if(!byDate[d.date].cities[d.city])byDate[d.date].cities[d.city]=[];byDate[d.date].cities[d.city].push(d.score);}});
@@ -3217,7 +3224,7 @@ function renderStats(){
     return;
   }catch(e){}}
   el('stats-empty').textContent=t('statsLoading');
-  sb.rpc('world_entries').then(function(res){
+  sb.rpc('world_entries').then(function(res){cleanPlaces(res);
     if(res.error||!res.data){el('stats-empty').textContent=t('statsLoadErr');return;}
     window._statsAllData=res.data;
     try{sessionStorage.setItem('stats-data',JSON.stringify(res.data));}catch(e){}
@@ -3922,7 +3929,13 @@ window.addEventListener('DOMContentLoaded',function(){
         return;
       }
       // Replace current page — no popup, works from WhatsApp links
-      document.open();document.write(res.data);document.close();
+      // The report is shown in an isolated frame: it cannot reach the app or the viewer's account
+      var fr=document.createElement('iframe');
+      fr.id='shared-report-frame';
+      fr.setAttribute('sandbox','allow-scripts allow-modals allow-popups allow-popups-to-escape-sandbox');
+      fr.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;background:#07071a;z-index:9999';
+      fr.srcdoc=res.data;
+      document.body.appendChild(fr);
     });
     return;
   }
@@ -5406,6 +5419,11 @@ window.orderPhysicalAlbum = function() {
 };
 
 window._openSharedAlbum=function(pages){
+  // A shared album comes from outside: keep only plain values before drawing it
+  pages=(Array.isArray(pages)?pages:[]).filter(function(p){return p&&/^\d{4}-\d{2}-\d{2}$/.test(p.date);}).map(function(p){
+    return{date:p.date,score:Math.max(0,Math.min(100,Math.round(Number(p.score)||0))),special:plainText(p.special),
+      media_url:typeof p.media_url==='string'&&/^https:\/\/[^\s"'<>`\\]+$/.test(p.media_url)?p.media_url:null};
+  });
   // Build _albPages structure from raw pages data
   _albPages=[null]; // cover
   var pgNum=1;
