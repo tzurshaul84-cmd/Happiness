@@ -2505,6 +2505,15 @@ function renderMap(cm){
   document.head.appendChild(s1);
 }
 
+// Saves a shared album/report under an unguessable id made here, so the table never needs to be readable
+function shareInsert(table,row){
+  var b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;
+  var h=Array.prototype.map.call(b,function(x){return(x+256).toString(16).slice(1);}).join('');
+  var id=h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);
+  row.id=id;
+  return sb.from(table).insert(row).then(function(res){return{error:res.error,data:res.error?null:{id:id}};});
+}
+
 // HISTORY — fixes archive loading from Supabase
 function renderHistory(){renderMyHistory();renderWorldArchive();renderStats();}
 
@@ -2840,7 +2849,7 @@ function renderMyHistoryLocal(){
     var win=window.open('','_blank');
     if(win){win.document.write(reportHTML);win.document.close();}
 
-    sb.from('shared_reports').insert({html:reportHTML}).select('id').single()
+    shareInsert('shared_reports',{html:reportHTML})
     .then(function(res){
       if(evtBtn){evtBtn.disabled=false;evtBtn.textContent='📄 '+(t('exportHTML')||'Report');}
       if(!res.error&&res.data){
@@ -3112,7 +3121,7 @@ function renderWorldArchive(){
       if(evtBtn){evtBtn.disabled=true;evtBtn.textContent='⏳...';}
       var win=window.open('','_blank');
       if(win){win.document.write(reportHTML);win.document.close();}
-      sb.from('shared_reports').insert({html:reportHTML}).select('id').single()
+      shareInsert('shared_reports',{html:reportHTML})
       .then(function(res){
         if(evtBtn){evtBtn.disabled=false;evtBtn.textContent='📄 '+(t('exportHTML')||'Report');}
         if(!res.error&&res.data){
@@ -3587,7 +3596,7 @@ function renderStats(){
       var win=window.open('','_blank');
       if(win){win.document.write(reportHTML);win.document.close();}
 
-      sb.from('shared_reports').insert({html:reportHTML}).select('id').single()
+      shareInsert('shared_reports',{html:reportHTML})
       .then(function(res){
         if(evtBtn){evtBtn.disabled=false;evtBtn.textContent='📄 '+(t('exportHTML')||'Report');}
         if(!res.error&&res.data){
@@ -3902,7 +3911,7 @@ window.addEventListener('DOMContentLoaded',function(){
     _rov.style.cssText='position:fixed;inset:0;background:#07071a;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#aac;font-family:Heebo,sans-serif';
     _rov.innerHTML='<div style="font-size:48px;margin-bottom:16px">📊</div><div style="font-size:16px;font-weight:700">טוען דוח...</div>';
     document.body.appendChild(_rov);
-    sb.from('shared_reports').select('html').eq('id',_sharedReportId).single()
+    sb.rpc('get_shared_report',{p_id:_sharedReportId})
     .then(function(res){
       _rov.remove();
       if(res.error||!res.data){
@@ -3913,7 +3922,7 @@ window.addEventListener('DOMContentLoaded',function(){
         return;
       }
       // Replace current page — no popup, works from WhatsApp links
-      document.open();document.write(res.data.html);document.close();
+      document.open();document.write(res.data);document.close();
     });
     return;
   }
@@ -3926,7 +3935,7 @@ window.addEventListener('DOMContentLoaded',function(){
     _sov.style.cssText='position:fixed;inset:0;background:#07071a;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#aac;font-family:Heebo,sans-serif';
     _sov.innerHTML='<div style="font-size:48px;margin-bottom:16px">\uD83D\uDCD6</div><div style="font-size:16px;font-weight:700">\u05D8\u05D5\u05E2\u05DF \u05D0\u05DC\u05D1\u05D5\u05DD...</div>';
     document.body.appendChild(_sov);
-    sb.from('shared_albums').select('pages').eq('id',_sharedAlbumId).single()
+    sb.rpc('get_shared_album',{p_id:_sharedAlbumId})
     .then(function(res){
       _sov.remove();
       if(res.error||!res.data){
@@ -3936,7 +3945,7 @@ window.addEventListener('DOMContentLoaded',function(){
         document.body.appendChild(errDiv);
         return;
       }
-      window._openSharedAlbum(res.data.pages);
+      window._openSharedAlbum(res.data);
     });
     // Don't run normal auth flow
     return;
@@ -5190,7 +5199,7 @@ window.shareAlbum=function(){
   var origTxt=btn?btn.textContent:'';
   if(btn){btn.disabled=true;btn.textContent='⏳...';}
 
-  sb.from('shared_albums').insert({pages:safePages}).select('id').single()
+  shareInsert('shared_albums',{pages:safePages})
   .then(function(res){
     if(btn){btn.disabled=false;btn.textContent=origTxt;}
     if(res.error||!res.data){
