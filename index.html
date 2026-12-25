@@ -1126,11 +1126,13 @@ el('loc-btn').addEventListener('click',function(){
   var btn=this;el('loc-txt').textContent=t('loading');btn.disabled=true;
   if(!navigator.geolocation){el('loc-txt').textContent=t('locErr');btn.disabled=false;return;}
   navigator.geolocation.getCurrentPosition(function(pos){
-    fetch('https://nominatim.openstreetmap.org/reverse?lat='+pos.coords.latitude+'&lon='+pos.coords.longitude+'&format=json&zoom=14&accept-language=en')
+    fetch('https://nominatim.openstreetmap.org/reverse?lat='+pos.coords.latitude+'&lon='+pos.coords.longitude+'&format=json&zoom=18&accept-language=en')
     .then(function(r){return r.json();})
     .then(function(data){
       var a=data.address;
-      var city=a.village||a.hamlet||a.town||a.locality||a.quarter||a.city||a.suburb||a.county||'';
+      // a real settlement first; a regional council is only the last resort
+      var main=a.city&&!/regional council/i.test(a.city)?a.city:'';
+      var city=a.village||a.town||main||a.hamlet||a.locality||a.quarter||a.suburb||a.city||a.county||'';
       var country=a.country||'';
       if(city)el('profile-city').value=city;
       if(country)el('profile-country').value=country;
