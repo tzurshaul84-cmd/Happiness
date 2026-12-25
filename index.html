@@ -2938,8 +2938,10 @@ function renderWorldArchive(){
       var canvas=document.getElementById('world-canvas');
       if(!canvas)return;
       var dpr=window.devicePixelRatio||1;
-      var W=canvas.offsetWidth||320,H=200;
-      canvas.width=W*dpr;canvas.height=H*dpr;canvas.style.width=W+'px';canvas.style.height=H+'px';
+      var W=canvas.offsetWidth,H=200;
+      if(!W)return; // hidden tab: drawn when it is shown
+      canvas._w=W;
+      canvas.width=W*dpr;canvas.height=H*dpr;canvas.style.width='100%';canvas.style.height=H+'px';
       var ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);
       ctx.clearRect(0,0,W,H);
       var PL=32,PR=10,PT=10,PB=30;
@@ -2971,6 +2973,8 @@ function renderWorldArchive(){
     }
 
     drawWorldChart();
+    var wc=document.getElementById('world-canvas');
+    if(wc&&window.ResizeObserver)new ResizeObserver(function(){if(wc.offsetWidth&&wc.offsetWidth!==wc._w)drawWorldChart();}).observe(wc);
     document.getElementById('world-from').addEventListener('change',drawWorldChart);
     document.getElementById('world-to').addEventListener('change',drawWorldChart);
 
