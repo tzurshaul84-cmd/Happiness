@@ -5554,6 +5554,7 @@ document.addEventListener('webkitfullscreenchange',function(){
 /* share-card-js: inside the main closure, replaces the text-only shareWA above */
 (function(){
 var APP_URL='https://happiness-eta-ochre.vercel.app'; // change here when the app is in a store
+window.appUrl=APP_URL; // also used by the month recap share
 // title, send image, text only, close
 var S={he:['היום שלי במדד האושר','שתף את התמונה','שלח טקסט בלבד','סגור'],en:['My happiness today','Share image','Send text only','Close'],ar:['سعادتي اليوم','شارك الصورة','أرسل النص فقط','إغلاق'],ru:['Моё счастье сегодня','Поделиться картинкой','Только текст','Закрыть'],es:['Mi felicidad hoy','Compartir imagen','Solo texto','Cerrar'],pt:['Minha felicidade hoje','Compartilhar imagem','Só texto','Fechar'],fr:['Mon bonheur du jour','Partager l’image','Texte seulement','Fermer'],de:['Mein Glück heute','Bild teilen','Nur Text senden','Schließen'],it:['La mia felicità oggi','Condividi immagine','Solo testo','Chiudi'],hi:['आज मेरी खुशी','तस्वीर साझा करें','सिर्फ़ टेक्स्ट भेजें','बंद करें'],zh:['我今天的幸福指数','分享图片','仅发送文字','关闭'],ja:['今日の私の幸福度','画像をシェア','テキストのみ送る','閉じる'],nl:['Mijn geluk vandaag','Afbeelding delen','Alleen tekst','Sluiten'],ptpt:['A minha felicidade hoje','Partilhar imagem','Só texto','Fechar'],sv:['Min lycka idag','Dela bild','Bara text','Stäng'],da:['Min lykke i dag','Del billede','Kun tekst','Luk']};
 // same title when an older day is shared
@@ -5774,6 +5775,87 @@ function step(d){
   else if(j<0){if(V.i>0){V.i--;j=V.list[V.i].slides.length-1;}else j=0;}
   V.j=j;show();
 }
+function canShareImg(){
+  try{return !!(navigator.canShare&&navigator.canShare({files:[new File([''],'a.png',{type:'image/png'})]}));}catch(e){return false;}
+}
+function pic(src){
+  return new Promise(function(done){
+    var i=new Image();if(src.indexOf('data:')!==0)i.crossOrigin='anonymous';
+    i.onload=function(){done(i);};i.onerror=function(){done(null);};setTimeout(function(){done(null);},5000);i.src=src;
+  });
+}
+function face(score){
+  var d=document.createElement('div');d.innerHTML=faceImg(score);var f=d.querySelector('img');
+  return f?pic(f.getAttribute('src')):Promise.resolve(null);
+}
+function rbox(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+function recapImage(st,sl){
+  var list=sl.pics||[{score:sl.avg}],x=tx(),F='Fredoka,Rubik,Heebo,Arial,sans-serif';
+  var rtl=currentLang==='he'||currentLang==='ar';
+  return Promise.all(list.map(function(p){
+    return Promise.all([face(p.score),sl.pics?pic(p.media_url.replace('/image/upload/','/image/upload/w_700,c_limit,q_auto/')):null]);
+  })).then(function(got){
+    var W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;
+    var c=cv.getContext('2d'),col=sl.pics?'#a855f7':gc(sl.avg);
+    var g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#15173a');g.addColorStop(1,'#07070f');c.fillStyle=g;c.fillRect(0,0,W,H);
+    var glow=c.createRadialGradient(W/2,600,0,W/2,600,700);glow.addColorStop(0,col+'44');glow.addColorStop(1,col+'00');c.fillStyle=glow;c.fillRect(0,0,W,H);
+    c.textAlign='center';c.textBaseline='middle';c.direction=rtl?'rtl':'ltr';
+    function text(str,px,y,size,color,weight,max){c.font=(weight||700)+' '+size+'px '+F;c.fillStyle=color;c.fillText(str,px,y,max||W-100);}
+    text(st.name,W/2,90,58,'#ffffff',900);text(sl.month,W/2,160,36,'#9999cc',400);
+    if(!sl.pics){
+      text(x[4],W/2,330,40,'#ccd',700);
+      if(got[0][0])c.drawImage(got[0][0],W/2-150,400,300,300);
+      text(String(sl.avg),W/2,860,230,col,900);
+      text(x[5]+': '+sl.count,W/2,1060,44,'#ffffff');
+    }else{
+      var n=list.length,X=60,Y=220,S=960,gap=20,half=(S-gap)/2;
+      list.forEach(function(p,k){
+        var cx=X,cy=Y,w=S,h=S;
+        if(n===2){h=half;cy=Y+k*(half+gap);}
+        else if(n>2){h=half;cy=Y+(k>1?half+gap:0);if(!(n===3&&k===2)){w=half;cx=X+(k%2)*(half+gap);if(rtl)cx=X+(1-k%2)*(half+gap);}}
+        var ph=got[k][1],fc=got[k][0];
+        c.save();rbox(c,cx,cy,w,h,44);c.clip();c.fillStyle='#14152e';c.fillRect(cx,cy,w,h);
+        if(ph){
+          var cover=Math.max(w/ph.width,h/ph.height),fit=Math.min(w/ph.width,h/ph.height);
+          var soft=document.createElement('canvas');soft.width=24;soft.height=Math.max(1,Math.round(24*h/w));
+          soft.getContext('2d').drawImage(ph,(ph.width-w/cover)/2,(ph.height-h/cover)/2,w/cover,h/cover,0,0,soft.width,soft.height);
+          c.drawImage(soft,cx,cy,w,h);c.fillStyle='#07070f66';c.fillRect(cx,cy,w,h);
+          c.drawImage(ph,cx+(w-ph.width*fit)/2,cy+(h-ph.height*fit)/2,ph.width*fit,ph.height*fit);
+        }
+        var mid=cx+w/2;
+        // the day's words, up to two lines at the bottom of the photo
+        var note=String(p.special||'').replace(/\s+/g,' ').trim(),lines=[];
+        if(note){
+          c.font='700 28px '+F;
+          var rest=Array.from(note),max=w-40;
+          while(rest.length&&lines.length<2){
+            var n2=rest.length;while(n2>1&&c.measureText(rest.slice(0,n2).join('')).width>max)n2--;
+            if(n2<rest.length){var sp=rest.slice(0,n2+1).lastIndexOf(' ');if(sp>0)n2=sp;}
+            var line=rest.slice(0,n2).join('').trim();rest=rest.slice(n2);while(rest[0]===' ')rest.shift();
+            if(lines.length===1&&rest.length){var a2=Array.from(line);while(a2.length>1&&c.measureText(a2.join('')+'…').width>max)a2.pop();line=a2.join('')+'…';}
+            lines.push(line);
+          }
+        }
+        var th=lines.length?lines.length*36+20:0,by=cy+h-52-th;
+        if(th){
+          c.fillStyle='#07070fcc';c.fillRect(cx,cy+h-th,w,th);
+          c.direction=/[\u0590-\u08FF]/.test(note)?'rtl':'ltr';
+          lines.forEach(function(l,q){text(l,mid,cy+h-th+28+q*36,28,'#fff',700,w-40);});
+        }
+        rbox(c,mid-105,by-36,210,72,36);c.fillStyle='#07070fcc';c.fill();
+        if(fc)c.drawImage(fc,mid-85,by-26,52,52);
+        c.direction='ltr';text(String(p.score),mid+32,by+3,46,gc(p.score),900,110);
+        var when=Number(p.date.slice(8,10))+'.'+Number(p.date.slice(5,7));
+        rbox(c,cx+w-116,cy+16,100,46,23);c.fillStyle='#07070faa';c.fill();text(when,cx+w-66,cy+40,26,'#fff',700,90);
+        c.direction=rtl?'rtl':'ltr';
+        c.restore();
+      });
+    }
+    text(t('appTitle')||'Happiness Index',W/2,1240,44,'#00d4ff',900);
+    c.direction='ltr';text(window.appUrl.replace('https://',''),W/2,1300,28,'#7777aa',400);
+    return new Promise(function(done){try{cv.toBlob(done,'image/png');}catch(e){done(null);}});
+  });
+}
 function show(){
   var st=V.list[V.i],sl=st.slides[V.j],o=V.o,x=tx();
   V.t=0;V.paused=false;
@@ -5824,6 +5906,20 @@ function show(){
     var sb2=node('button','share',x[6]+' ↗');sb2.type='button';
     sb2.onclick=function(e){e.stopPropagation();var d=sl.day;V.paused=true;close();setTimeout(function(){shareWA(d.score,d.date,d.special,d.media_url);},60);};
     o.appendChild(sb2);
+  }else if(canShareImg()){
+    // month recap: the slide as an image
+    var rb=node('button','share',x[6]+' ↗');rb.type='button';
+    var made=recapImage(st,sl);
+    rb.onclick=function(e){
+      e.stopPropagation();V.paused=true;
+      var resume=function(){if(V)V.paused=false;};
+      made.then(function(blob){
+        if(!blob)return resume();
+        var file=new File([blob],'happiness-recap.png',{type:'image/png'});
+        return navigator.share({files:[file],text:(t('appTitle')||'Happiness Index')+' 🌍 '+window.appUrl}).then(resume,resume);
+      }).catch(resume);
+    };
+    o.appendChild(rb);
   }
   // tap: next. tap on the starting side: previous. hold: pause.
   var down=0;
