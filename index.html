@@ -697,6 +697,7 @@ if('serviceWorker' in navigator){
 
 <div id="s-profile" style="display:none">
   <div style="display:flex;flex-direction:column;gap:16px;padding:20px 0">
+    <div id="prof-face" aria-hidden="true"></div>
     <div style="font-size:22px;font-weight:900;text-align:center" id="prof-welcome">ברוך הבא!</div>
     <div style="font-size:14px;color:#88c;text-align:center" id="prof-sub">מלא פעם אחת — הכל אנונימי</div>
     <div>
@@ -1022,9 +1023,9 @@ function applyLang(lang){
   var pci=el('profile-city');if(pci)pci.placeholder=L.ciph;
   var sp=el('special');if(sp)sp.placeholder=L.sph;
   var lt=el('loc-txt');if(lt)lt.textContent=L.loc;
-  var lh=el('loc-hint');if(lh)lh.textContent='📍 '+L.loc;
+  var lh=el('loc-hint');if(lh)lh.textContent=''; // the button already says it
   var ib=el('pwa-install-btn');if(ib)ib.textContent=L.pwaInstall;
-  L.st.forEach(function(s,i){var o=el('st-'+i);if(o)o.innerHTML=s;});
+  L.st.forEach(function(s,i){var o=el('st-'+i);if(o)o.textContent=s.replace(/^[^\p{L}]+/u,'');});
   document.querySelectorAll('.lang-opt').forEach(function(o){o.classList.toggle('on',o.getAttribute('data-lang')===lang);});
   updateLangDisplay(lang);
   var bgt=document.getElementById('btn-gallery-txt');if(bgt)bgt.textContent=L.btnGallery||'Gallery';
@@ -1200,7 +1201,7 @@ el('ob-next').addEventListener('click',function(){if(obStep<OB.length){obStep++;
 el('ob-skip').addEventListener('click',function(){localStorage.setItem(OB_KEY,'1');el('onboard').classList.remove('on');});
 
 function showLogin(){el('login-faces').innerHTML=[[10,'46px'],[30,'56px'],[90,'92px'],[70,'56px'],[50,'46px']].map(function(f){return '<span>'+faceImg(f[0],f[1])+'</span>';}).join('');el('s-login').style.display='block';el('s-profile').style.display='none';el('s-app').style.display='none';el('main-nav').style.display='none';}
-function showProfile(){el('s-login').style.display='none';el('s-profile').style.display='block';el('s-app').style.display='none';el('main-nav').style.display='none';setTimeout(initCityAC,100);}
+function showProfile(){el('prof-face').innerHTML=faceImg(90,'56px');var pw=el('prof-welcome');pw.textContent=pw.textContent.replace(/\s*👋\s*/,'');el('s-login').style.display='none';el('s-profile').style.display='block';el('s-app').style.display='none';el('main-nav').style.display='none';setTimeout(initCityAC,100);}
 var _appInitialized = false;
 function showApp(){
   el('s-login').style.display='none';
@@ -1231,7 +1232,8 @@ el('set-profile-btn').addEventListener('click',function(){
     var daysSince=Math.floor((Date.now()-parseInt(lastChange))/(1000*60*60*24));
     if(daysSince<30){
       var daysLeft=30-daysSince;
-      showToast((currentLang==='he'?'ניתן לשנות מיקום בעוד '+daysLeft+' ימים':'Location can be changed in '+daysLeft+' days'),true);
+      var wait={"he":"ניתן לשנות מיקום בעוד {n} ימים","en":"Location can be changed in {n} days","ar":"يمكن تغيير الموقع بعد {n} يومًا","ru":"Сменить место можно через {n} дн.","es":"Podrás cambiar la ubicación en {n} días","pt":"Você poderá mudar o local em {n} dias","fr":"Lieu modifiable dans {n} jours","de":"Standort änderbar in {n} Tagen","it":"Potrai cambiare posizione tra {n} giorni","hi":"स्थान {n} दिन बाद बदला जा सकता है","zh":"{n} 天后可以更改位置","ja":"位置は{n}日後に変更できます","nl":"Locatie te wijzigen over {n} dagen","ptpt":"Pode mudar a localização daqui a {n} dias","sv":"Platsen kan ändras om {n} dagar","da":"Placeringen kan ændres om {n} dage"};
+      showToast((wait[currentLang]||wait.en).replace('{n}',daysLeft),true);
       el('settings-panel').classList.remove('on');
       return;
     }
@@ -6911,4 +6913,21 @@ function renderGallery_OLD_DISABLED(){
 #onboard .ob-b3{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%2021s-7-6.200-7-11.500a7%207%200%200114%200C19%2014.800%2012%2021%2012%2021z%27/%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%279.500%27%20r%3D%272.500%27/%3E%3C/svg%3E");background:linear-gradient(135deg,#c2410c,#ff9a3c)}
 #onboard .ob-b4{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%2020h16M7%2017v-5M12%2017V6M17%2017v-8%27/%3E%3C/svg%3E");background:linear-gradient(135deg,#1a3a8a,#667eea)}
 #onboard .ob-b5{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%206c-2-1.500-5-2-8-1.500v13c3-.500%206%200%208%201.500%202-1.500%205-2%208-1.500v-13c-3-.500-6%200-8%201.500zM12%206v13%27/%3E%3C/svg%3E");background:linear-gradient(135deg,#8a1a5a,#ec4899)}
+/* Profile: soft shapes, own icons */
+#prof-face{display:flex;justify-content:center;filter:drop-shadow(0 10px 16px #0009)}
+#s-profile input[type=text]{border-radius:999px!important;background:#15162f!important;padding:12px 20px!important}
+#s-profile .loc-btn{border-radius:999px!important;justify-content:center}
+#s-profile .loc-btn>span:first-child{width:18px;height:18px;font-size:0;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+#s-profile #loc-hint{display:none}
+#s-profile .status-opt{display:flex;align-items:center;gap:10px;text-align:start;border-radius:999px!important;padding:8px 10px!important;background:#15162f;min-width:0}
+#s-profile .status-opt::before{content:"";flex:none;width:36px;height:36px;border-radius:46% 54% 50% 50%/52% 46% 54% 48%;background:var(--ic) center/20px no-repeat,linear-gradient(135deg,var(--a),var(--b));box-shadow:inset 0 2px 0 #ffffff33}
+#s-profile .status-opt.on{background:#00d4ff26;border-color:#00d4ff!important;color:#fff;box-shadow:0 0 16px #00d4ff55}
+#s-profile #save-profile-btn{border-radius:999px!important;box-shadow:inset 0 2px 0 #ffffff55}
+#s-profile .loc-btn{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%2021s-7-6.200-7-11.500a7%207%200%200114%200C19%2014.800%2012%2021%2012%2021z%27/%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%279.500%27%20r%3D%272.500%27/%3E%3C/svg%3E")}
+#st-0{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M2%209l10-5%2010%205-10%205zM6%2011.500V16c3%202.500%209%202.500%2012%200v-4.500%27/%3E%3C/svg%3E");--a:#2a5aaa;--b:#00b4e6}
+#st-1{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%273%27%20y%3D%278%27%20width%3D%2718%27%20height%3D%2712%27%20rx%3D%273%27/%3E%3Cpath%20d%3D%27M9%208V5h6v3M3%2013h18%27/%3E%3C/svg%3E");--a:#c2410c;--b:#ff9a3c}
+#st-2{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%203c4%202%205%207%203%2012H9C7%2010%208%205%2012%203zM9%2015l-3%203v-5M15%2015l3%203v-5M12%2018v3%27/%3E%3C/svg%3E");--a:#6a2aaa;--b:#a855f7}
+#st-3{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%274%27/%3E%3Cpath%20d%3D%27M12%202v3M12%2019v3M2%2012h3M19%2012h3M5%205l2%202M17%2017l2%202M5%2019l2-2M17%207l2-2%27/%3E%3C/svg%3E");--a:#0a8080;--b:#00d98a}
+#st-4{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2711%27%20cy%3D%2711%27%20r%3D%276%27/%3E%3Cpath%20d%3D%27M16%2016l4%204%27/%3E%3C/svg%3E");--a:#1a3a8a;--b:#667eea}
+#st-5{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%203l2.500%206%206.500.500-5%204.500%201.500%206.500-5.500-3.500-5.500%203.500L8%2014%203%209.500%209.500%209z%27/%3E%3C/svg%3E");--a:#8a1a5a;--b:#ec4899}
 </style>
