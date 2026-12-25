@@ -4475,7 +4475,8 @@ function _renderGalleryModal(idx){
   var e=_galleryItems[idx];
   var mediaSrc=e.media_url||(e.mediaType==='image'?e.mediaPreview:null);
   var mediaEl=document.getElementById('gitem-media');
-  var c=e.score>=80?'#00ff88':e.score>=60?'#ffcc00':'#ff6b6b';
+  var c=gc(e.score);
+  document.getElementById('gitem-modal').style.setProperty('--mood',c);
   if(mediaSrc){
     mediaEl.innerHTML='<img src="'+mediaSrc+'" style="width:100%;max-height:300px;object-fit:contain;display:block;background:#0a0a1a">';
   } else if(e.mediaType==='video'&&e.mediaPreview){
@@ -4536,13 +4537,23 @@ window.clearGalleryFilter=function(){
   document.getElementById('gallery-to').value='';
   window.renderGallery();
 };
+var GALT={"he":["טוען...","אין ימים בטווח זה","חדש","ישן"],"en":["Loading...","No days in this range","Newer","Older"],"ar":["جارٍ التحميل...","لا توجد أيام في هذه الفترة","الأحدث","الأقدم"],"ru":["Загрузка...","Нет дней за этот период","Новее","Старее"],"es":["Cargando...","No hay días en este periodo","Más nuevo","Más antiguo"],"pt":["Carregando...","Nenhum dia neste período","Mais novo","Mais antigo"],"fr":["Chargement...","Aucun jour sur cette période","Plus récent","Plus ancien"],"de":["Lädt...","Keine Tage in diesem Zeitraum","Neuer","Älter"],"it":["Caricamento...","Nessun giorno in questo periodo","Più recente","Più vecchio"],"hi":["लोड हो रहा है...","इस अवधि में कोई दिन नहीं","नया","पुराना"],"zh":["加载中...","此时间段没有记录","较新","较早"],"ja":["読み込み中...","この期間の記録はありません","新しい","古い"],"nl":["Laden...","Geen dagen in deze periode","Nieuwer","Ouder"],"ptpt":["A carregar...","Nenhum dia neste período","Mais recente","Mais antigo"],"sv":["Laddar...","Inga dagar i den här perioden","Nyare","Äldre"],"da":["Indlæser...","Ingen dage i denne periode","Nyere","Ældre"]};
+function galTexts(){
+  var x=GALT[currentLang]||GALT.en;
+  var p=document.getElementById('gitem-prev'),n=document.getElementById('gitem-next'),a=document.getElementById('gallery-all');
+  if(p)p.textContent='‹ '+x[2];
+  if(n)n.textContent=x[3]+' ›';
+  if(a)a.textContent=t('albAll');
+  return x;
+}
 window.renderGallery=function(){
+  var G=galTexts();
   var fromEl=document.getElementById('gallery-from');
   var toEl=document.getElementById('gallery-to');
   var from=fromEl?fromEl.value:'';
   var to=toEl?toEl.value:'';
   var grid=document.getElementById('gallery-grid');
-  grid.innerHTML='<div style="color:#66a;font-size:14px;text-align:center;grid-column:1/-1;padding:40px">טוען...</div>';
+  grid.innerHTML='<div style="color:#66a;font-size:14px;text-align:center;grid-column:1/-1;padding:40px">'+G[0]+'</div>';
   var query=sb.from('entries').select('id,date,score,special,media_url').order('date',{ascending:false}).limit(3650);
   if(currentUser)query=query.eq('user_id',currentUser.id);
   query.then(function(res){
@@ -4566,10 +4577,10 @@ window.renderGallery=function(){
       if(to&&e.date>to+'-31')return false;
       return true;
     });
-    if(!filtered.length){grid.innerHTML='<div style="color:#66a;font-size:14px;text-align:center;grid-column:1/-1;padding:40px">אין ימים בטווח זה</div>';return;}
+    if(!filtered.length){grid.innerHTML='<div style="color:#66a;font-size:14px;text-align:center;grid-column:1/-1;padding:40px">'+G[1]+'</div>';return;}
     var scores={1:'😢',2:'😢',3:'😟',4:'😟',5:'😐',6:'😐',7:'🙂',8:'🙂',9:'😊',10:'😁'};
     function getEmoji(s){return faceImg(s);}
-    function getColor(s){if(s>=80)return'#00ff88';if(s>=60)return'#ffaa00';if(s>=40)return'#ff6644';return'#ff2244';}
+    function getColor(s){return gc(s);}
     grid.innerHTML=filtered.map(function(e,i){
       var c=getColor(e.score);
       var d=e.date;
@@ -4585,7 +4596,7 @@ window.renderGallery=function(){
         mediaHtml='<div style="width:100%;height:130px;background:linear-gradient(135deg,'+c+'22,'+c+'44);display:flex;align-items:center;justify-content:center;font-size:50px">'+getEmoji(e.score)+'</div>';
       }
       var idx=i;
-      return '<div style="background:#13132a;border:2px solid '+c+'55;border-radius:14px;overflow:hidden;cursor:pointer" onclick="window.openGalleryItem('+idx+')">'
+      return '<div class="gtile" style="--mood:'+c+';background:#13132a;border:2px solid '+c+'55;border-radius:14px;overflow:hidden;cursor:pointer" onclick="window.openGalleryItem('+idx+')">'
         +mediaHtml
         +'<div style="padding:10px">'
         +'<div style="font-size:11px;color:#88c;margin-bottom:3px">'+dateStr+'</div>'
@@ -5896,7 +5907,7 @@ renderStreak=function(){base();load();render();};
   <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
     <input type="month" id="gallery-from" style="background:#13132a;border:2px solid #2a2a4a;color:#fff;border-radius:10px;padding:8px 12px;font-size:13px" onchange="renderGallery()">
     <input type="month" id="gallery-to" style="background:#13132a;border:2px solid #2a2a4a;color:#fff;border-radius:10px;padding:8px 12px;font-size:13px" onchange="renderGallery()">
-    <button onclick="window.clearGalleryFilter()" style="background:#13132a;border:2px solid #2a2a4a;color:#88c;border-radius:10px;padding:8px 12px;font-size:13px;cursor:pointer">הכל</button>
+    <button id="gallery-all" onclick="window.clearGalleryFilter()" style="background:#13132a;border:2px solid #2a2a4a;color:#88c;border-radius:10px;padding:8px 12px;font-size:13px;cursor:pointer">הכל</button>
   </div>
   <div id="gallery-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px"></div>
 </div>
@@ -6758,4 +6769,11 @@ function renderGallery_OLD_DISABLED(){
 #set-pin-btn .settings-item-icon{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.2%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%275%27%20y%3D%2711%27%20width%3D%2714%27%20height%3D%279%27%20rx%3D%273%27/%3E%3Cpath%20d%3D%27M8%2011V8a4%204%200%20018%200v3%27/%3E%3C/svg%3E")}
 #set-logout-btn .settings-item-icon{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.2%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M10%204H7a3%203%200%2000-3%203v10a3%203%200%20003%203h3M15%208l4%204-4%204M19%2012H9%27/%3E%3C/svg%3E")}
 #set-about-btn .settings-item-icon{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%272.2%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%279%27/%3E%3Cpath%20d%3D%27M12%2011v5M12%208h.01%27/%3E%3C/svg%3E")}
+/* Gallery: same soft shapes */
+#gallery-modal input[type=month]{flex:1 1 140px;min-width:140px;border-radius:999px!important;padding:9px 10px!important;font-size:12px!important}
+#gallery-modal #gallery-all{border-radius:999px!important;padding:9px 14px!important;flex:1 0 auto}
+#gallery-grid .gtile{border:none!important;border-radius:28px!important;background:#15162f!important;background:linear-gradient(180deg,#15162f 55%,color-mix(in srgb,var(--mood,#00d4ff) 18%,#15162f))!important;box-shadow:inset 0 1.5px 0 #ffffff14,0 8px 20px #0006}
+#gitem-modal #gitem-card{border-radius:34px!important;background:#14152e!important;background:radial-gradient(120% 70% at 50% 100%,color-mix(in srgb,var(--mood,#00d4ff) 26%,#191a38),#12132b 100%)!important;box-shadow:0 20px 50px #000a}
+#gitem-modal #gitem-counter{direction:ltr;border-radius:999px!important}
+#gitem-modal #gitem-prev,#gitem-modal #gitem-next,#gitem-modal #gitem-edit-btn{border:none!important;border-radius:999px!important;background:#25264c!important;box-shadow:inset 0 2px 0 #ffffff26}
 </style>
