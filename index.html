@@ -684,7 +684,7 @@ if('serviceWorker' in navigator){
 
 <div id="s-login" style="display:none">
   <div class="login-screen">
-    <div style="font-size:60px">🌍</div>
+    <div id="login-faces" aria-hidden="true"></div>
     <div style="font-size:26px;font-weight:900" id="login-title">מדד האושר העולמי</div>
     <div style="font-size:14px;color:#88c;line-height:1.7" id="login-sub">כל יום · כל אחד · כל העולם<br>אנונימי לחלוטין</div>
     <button class="google-btn" id="google-login-btn">
@@ -1197,7 +1197,7 @@ window.setLangOB=function(lang){currentLang=lang;window.obPickerLang=lang;localS
 el('ob-next').addEventListener('click',function(){if(obStep<OB.length){obStep++;renderOB();}else{localStorage.setItem(OB_KEY,'1');el('onboard').classList.remove('on');}});
 el('ob-skip').addEventListener('click',function(){localStorage.setItem(OB_KEY,'1');el('onboard').classList.remove('on');});
 
-function showLogin(){el('s-login').style.display='block';el('s-profile').style.display='none';el('s-app').style.display='none';el('main-nav').style.display='none';}
+function showLogin(){el('login-faces').innerHTML=[[10,'46px'],[30,'56px'],[90,'92px'],[70,'56px'],[50,'46px']].map(function(f){return '<span>'+faceImg(f[0],f[1])+'</span>';}).join('');el('s-login').style.display='block';el('s-profile').style.display='none';el('s-app').style.display='none';el('main-nav').style.display='none';}
 function showProfile(){el('s-login').style.display='none';el('s-profile').style.display='block';el('s-app').style.display='none';el('main-nav').style.display='none';setTimeout(initCityAC,100);}
 var _appInitialized = false;
 function showApp(){
@@ -6884,4 +6884,13 @@ function renderGallery_OLD_DISABLED(){
 [dir=rtl] #ab-days-list .abrow{background:linear-gradient(270deg,color-mix(in srgb,var(--mood,#00d4ff) 16%,#0f1026),#0f1026 70%)!important}
 #ab-days-list .abrow>img,#ab-days-list .abrow>div:first-child{border-radius:46% 54% 50% 50%/52% 46% 54% 48%!important}
 #album-builder-modal #ab-create-btn{border-radius:999px!important;box-shadow:inset 0 2px 0 #ffffff40;flex-shrink:0}
+/* Login: the five faces welcome you */
+#login-faces{display:flex;direction:ltr;align-items:center;justify-content:center;gap:8px;min-height:104px}
+#login-faces span{display:block;line-height:0;filter:drop-shadow(0 10px 16px #0009);animation:lfloat 3.6s ease-in-out infinite}
+#login-faces span:nth-child(2){animation-delay:.25s}#login-faces span:nth-child(3){animation-delay:.5s}#login-faces span:nth-child(4){animation-delay:.75s}#login-faces span:nth-child(5){animation-delay:1s}
+@keyframes lfloat{50%{transform:translateY(-7px)}}
+@media (max-width:370px){#login-faces{gap:3px;zoom:.84}}
+@media (prefers-reduced-motion:reduce){#login-faces span{animation:none}}
+#s-login .google-btn{border-radius:999px!important;padding:15px 30px!important}
+#s-login #login-anon{color:#778!important}
 </style>
