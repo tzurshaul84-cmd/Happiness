@@ -1548,7 +1548,7 @@ async function registerBiometric(){
       rp:{name:'Happiness Index'},
       user:{id:userId,name:currentUser?currentUser.email:'user',displayName:'User'},
       pubKeyCredParams:[{alg:-7,type:'public-key'},{alg:-257,type:'public-key'}],
-      authenticatorSelection:{userVerification:'required',residentKey:'discouraged'},
+      authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},
       timeout:60000
     }});
     localStorage.setItem(BIO_CRED_KEY,bufferToBase64(cred.rawId));
