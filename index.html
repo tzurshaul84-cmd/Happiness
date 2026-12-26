@@ -625,7 +625,7 @@ if('serviceWorker' in navigator){
 
 <!-- PIN LOCK SCREEN -->
 <div id="pin-lock-screen" style="display:none;position:fixed;inset:0;background:#0a0a14;z-index:2000;flex-direction:column;align-items:center;justify-content:center;gap:24px">
-  <div style="font-size:48px">🔒</div>
+  <div id="pin-lock-face" aria-hidden="true"></div>
   <div style="font-size:22px;font-weight:900;color:#eef" id="pin-lock-title">הזן קוד PIN</div>
   <div style="display:flex;gap:12px;margin:8px 0" id="pin-dots">
     <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
@@ -637,6 +637,7 @@ if('serviceWorker' in navigator){
     <button class="pin-btn" data-n="7">7</button><button class="pin-btn" data-n="8">8</button><button class="pin-btn" data-n="9">9</button>
     <button class="pin-btn" data-n="del" style="font-size:18px">⌫</button><button class="pin-btn" data-n="0">0</button><div></div>
   </div>
+  <button id="pin-bio-btn" style="display:none"></button>
   <button id="pin-forgot-btn" style="background:none;border:none;color:#66a;font-size:13px;cursor:pointer;margin-top:8px">שכחתי את הקוד — שלח לאימייל</button>
 </div>
 
@@ -1035,7 +1036,7 @@ function applyLang(lang){
   var psl=el('set-pin-lbl');if(psl)psl.textContent=L.pinTitle||'Privacy Lock';
   var pss=el('set-pin-sub');if(pss)pss.textContent=t==='pin'?(L.pinSubActive||'PIN active'):t==='bio'?(L.pinSubBio||'Fingerprint active'):(L.pinSub||'No lock');
   var plt=el('pin-lock-title');if(plt)plt.textContent=L.pinEnter||'Enter PIN';
-  var pfb=el('pin-forgot-btn');if(pfb)pfb.textContent=L.pinForgot||'Forgot PIN';
+  var pfb=el('pin-forgot-btn');if(pfb)pfb.textContent=lockTxt(lang).forgot;
   var pmt=el('pin-modal-title');if(pmt)pmt.textContent=L.pinModalTitle||'Privacy Lock';
   var pms=el('pin-modal-sub');if(pms)pms.textContent=L.pinChoose||'Choose lock method';
   var cn=el('choose-none');if(cn)cn.innerHTML='<span style="font-size:22px">🔓</span><span>'+(L.pinNone||'No lock')+'</span>';
@@ -1468,12 +1469,10 @@ function hasLock(){return getLockType()!=='none';}
 function updatePINStatus(){
   var s=el('set-pin-status');
   var sub=el('set-pin-sub');
-  var t=getLockType();
-  if(s)s.textContent=t!=='none'?'✓ פעיל':'';
+  var ty=getLockType();
+  if(s)s.textContent=ty!=='none'?'✓':'';
   if(sub){
-    if(t==='pin')sub.textContent='קוד PIN פעיל';
-    else if(t==='bio')sub.textContent='טביעת אצבע פעילה';
-    else sub.textContent='ללא נעילה';
+    sub.textContent=ty==='pin'?t('pinSubActive'):ty==='bio'?t('pinSubBio'):t('pinSub');
   }
 }
 
@@ -1483,26 +1482,37 @@ function updatePINDots(dots,val){
 }
 
 // ── Lock screen ──
+var bioBusy=false,unlockedAt=0;
+function lockTxt(lang){var X={"he":{"forgot":"שכחתי את הקוד — התנתק","ask":"להסרת הנעילה תתנתק מהחשבון ותצטרך להיכנס שוב עם Google. להמשיך?","wrong":"קוד שגוי, נסה שוב","outFail":"ההתנתקות נכשלה. בדוק את החיבור ונסה שוב","removed":"הנעילה הוסרה","pinOn":"קוד PIN הופעל ✓","bioOn":"טביעת אצבע הופעלה ✓","bioNo":"טביעת אצבע לא נתמכת בדפדפן זה","bioFail":"לא ניתן להפעיל טביעת אצבע"},"en":{"forgot":"Forgot the code? Sign out","ask":"To remove the lock you will be signed out and need to sign in with Google again. Continue?","wrong":"Wrong code, try again","outFail":"Sign-out failed. Check your connection and try again","removed":"Lock removed","pinOn":"PIN enabled ✓","bioOn":"Fingerprint enabled ✓","bioNo":"Fingerprint is not supported in this browser","bioFail":"Could not enable fingerprint"},"ar":{"forgot":"نسيت الرمز؟ تسجيل الخروج","ask":"لإزالة القفل سيتم تسجيل خروجك وستحتاج إلى الدخول مجددًا عبر Google. هل تريد المتابعة؟","wrong":"رمز خاطئ، حاول مجددًا","outFail":"فشل تسجيل الخروج. تحقق من الاتصال وحاول مجددًا","removed":"تمت إزالة القفل","pinOn":"تم تفعيل رمز PIN ✓","bioOn":"تم تفعيل البصمة ✓","bioNo":"البصمة غير مدعومة في هذا المتصفح","bioFail":"تعذر تفعيل البصمة"},"ru":{"forgot":"Забыли код? Выйти","ask":"Чтобы снять блокировку, вы выйдете из аккаунта и должны будете снова войти через Google. Продолжить?","wrong":"Неверный код, попробуйте ещё раз","outFail":"Не удалось выйти. Проверьте соединение и повторите","removed":"Блокировка снята","pinOn":"PIN включён ✓","bioOn":"Отпечаток включён ✓","bioNo":"Отпечаток не поддерживается в этом браузере","bioFail":"Не удалось включить отпечаток"},"es":{"forgot":"¿Olvidaste el código? Cerrar sesión","ask":"Para quitar el bloqueo se cerrará tu sesión y tendrás que entrar de nuevo con Google. ¿Continuar?","wrong":"Código incorrecto, inténtalo de nuevo","outFail":"No se pudo cerrar sesión. Revisa la conexión e inténtalo de nuevo","removed":"Bloqueo eliminado","pinOn":"PIN activado ✓","bioOn":"Huella activada ✓","bioNo":"Este navegador no admite huella","bioFail":"No se pudo activar la huella"},"pt":{"forgot":"Esqueceu o código? Sair","ask":"Para remover o bloqueio você sairá da conta e precisará entrar de novo com o Google. Continuar?","wrong":"Código errado, tente de novo","outFail":"Não foi possível sair. Verifique a conexão e tente de novo","removed":"Bloqueio removido","pinOn":"PIN ativado ✓","bioOn":"Digital ativada ✓","bioNo":"Este navegador não suporta digital","bioFail":"Não foi possível ativar a digital"},"fr":{"forgot":"Code oublié ? Se déconnecter","ask":"Pour retirer le verrou, vous serez déconnecté et devrez vous reconnecter avec Google. Continuer ?","wrong":"Code incorrect, réessayez","outFail":"Échec de la déconnexion. Vérifiez la connexion et réessayez","removed":"Verrou retiré","pinOn":"PIN activé ✓","bioOn":"Empreinte activée ✓","bioNo":"L'empreinte n'est pas prise en charge par ce navigateur","bioFail":"Impossible d'activer l'empreinte"},"de":{"forgot":"Code vergessen? Abmelden","ask":"Um die Sperre zu entfernen, wirst du abgemeldet und musst dich erneut mit Google anmelden. Fortfahren?","wrong":"Falscher Code, versuch es erneut","outFail":"Abmelden fehlgeschlagen. Prüfe die Verbindung und versuch es erneut","removed":"Sperre entfernt","pinOn":"PIN aktiviert ✓","bioOn":"Fingerabdruck aktiviert ✓","bioNo":"Dieser Browser unterstützt keinen Fingerabdruck","bioFail":"Fingerabdruck konnte nicht aktiviert werden"},"it":{"forgot":"Codice dimenticato? Esci","ask":"Per rimuovere il blocco verrai disconnesso e dovrai accedere di nuovo con Google. Continuare?","wrong":"Codice errato, riprova","outFail":"Disconnessione non riuscita. Controlla la connessione e riprova","removed":"Blocco rimosso","pinOn":"PIN attivato ✓","bioOn":"Impronta attivata ✓","bioNo":"Questo browser non supporta l'impronta","bioFail":"Impossibile attivare l'impronta"},"hi":{"forgot":"कोड भूल गए? साइन आउट करें","ask":"लॉक हटाने के लिए आप साइन आउट हो जाएँगे और Google से दोबारा लॉगिन करना होगा। जारी रखें?","wrong":"गलत कोड, फिर कोशिश करें","outFail":"साइन आउट नहीं हुआ। कनेक्शन जाँचें और फिर कोशिश करें","removed":"लॉक हटा दिया गया","pinOn":"PIN चालू हो गया ✓","bioOn":"फिंगरप्रिंट चालू हो गया ✓","bioNo":"इस ब्राउज़र में फिंगरप्रिंट समर्थित नहीं है","bioFail":"फिंगरप्रिंट चालू नहीं हो सका"},"zh":{"forgot":"忘记密码？退出登录","ask":"解除锁定需要退出账号，之后请重新用 Google 登录。要继续吗？","wrong":"密码错误，请重试","outFail":"退出失败，请检查网络后重试","removed":"已解除锁定","pinOn":"PIN 已启用 ✓","bioOn":"指纹已启用 ✓","bioNo":"此浏览器不支持指纹","bioFail":"无法启用指纹"},"ja":{"forgot":"コードを忘れた？ログアウト","ask":"ロックを解除するにはログアウトし、Googleで再ログインする必要があります。続けますか？","wrong":"コードが違います。もう一度","outFail":"ログアウトできませんでした。接続を確認してください","removed":"ロックを解除しました","pinOn":"PINを有効にしました ✓","bioOn":"指紋認証を有効にしました ✓","bioNo":"このブラウザは指紋認証に対応していません","bioFail":"指紋認証を有効にできませんでした"},"nl":{"forgot":"Code vergeten? Uitloggen","ask":"Om de vergrendeling te verwijderen word je uitgelogd en moet je opnieuw inloggen met Google. Doorgaan?","wrong":"Verkeerde code, probeer opnieuw","outFail":"Uitloggen mislukt. Controleer je verbinding en probeer opnieuw","removed":"Vergrendeling verwijderd","pinOn":"PIN ingeschakeld ✓","bioOn":"Vingerafdruk ingeschakeld ✓","bioNo":"Vingerafdruk wordt niet ondersteund in deze browser","bioFail":"Vingerafdruk kon niet worden ingeschakeld"},"ptpt":{"forgot":"Esqueceu o código? Terminar sessão","ask":"Para remover o bloqueio a sessão será terminada e terá de entrar novamente com o Google. Continuar?","wrong":"Código errado, tente novamente","outFail":"Não foi possível terminar a sessão. Verifique a ligação e tente novamente","removed":"Bloqueio removido","pinOn":"PIN ativado ✓","bioOn":"Impressão digital ativada ✓","bioNo":"Este navegador não suporta impressão digital","bioFail":"Não foi possível ativar a impressão digital"},"sv":{"forgot":"Glömt koden? Logga ut","ask":"För att ta bort låset loggas du ut och måste logga in med Google igen. Fortsätta?","wrong":"Fel kod, försök igen","outFail":"Utloggningen misslyckades. Kontrollera anslutningen och försök igen","removed":"Låset borttaget","pinOn":"PIN aktiverad ✓","bioOn":"Fingeravtryck aktiverat ✓","bioNo":"Fingeravtryck stöds inte i den här webbläsaren","bioFail":"Det gick inte att aktivera fingeravtryck"},"da":{"forgot":"Glemt koden? Log ud","ask":"For at fjerne låsen bliver du logget ud og skal logge ind med Google igen. Fortsæt?","wrong":"Forkert kode, prøv igen","outFail":"Log ud mislykkedes. Tjek forbindelsen og prøv igen","removed":"Låsen er fjernet","pinOn":"PIN aktiveret ✓","bioOn":"Fingeraftryk aktiveret ✓","bioNo":"Fingeraftryk understøttes ikke i denne browser","bioFail":"Fingeraftryk kunne ikke aktiveres"}};return X[lang||currentLang]||X.en;}
+function lockView(numpad,bio){
+  el('pin-lock-face').innerHTML=faceImg(70,'76px');
+  el('pin-lock-title').textContent=numpad?t('pinEnter'):t('pinModalTitle');
+  el('pin-error').textContent='';
+  el('pin-dots').style.display=numpad?'flex':'none';
+  el('pin-numpad').style.display=numpad?'grid':'none';
+  el('pin-bio-btn').style.display=bio?'':'none';
+  el('pin-bio-btn').textContent=t('pinBio');
+  el('pin-forgot-btn').textContent=lockTxt().forgot;
+  updatePINDots(el('pin-dots'),'');
+  el('pin-lock-screen').classList.add('on');
+}
+function unlock(){unlockedAt=Date.now();pinLockCurrent='';el('pin-lock-screen').classList.remove('on');el('pin-error').textContent='';}
 function showLockScreen(){
-  var t=getLockType();
-  if(t==='bio'){triggerBiometric();return;}
-  if(t==='pin'){
-    pinLockCurrent='';
-    el('pin-lock-screen').classList.add('on');
-    el('pin-lock-title').textContent='הזן קוד PIN';
-    el('pin-error').textContent='';
-    el('pin-forgot-btn').style.display='';
-    updatePINDots(el('pin-dots'),'');
-  }
+  var ty=getLockType();
+  if(ty==='none')return;
+  if(ty==='bio'&&Date.now()-unlockedAt<1500)return; // the fingerprint window itself can hide and show the page
+  pinLockCurrent='';
+  if(ty==='bio'){lockView(!!getPIN(),true);triggerBiometric();return;}
+  lockView(true,false);
 }
 // keep old name for compatibility
 function showPINLock(){showLockScreen();}
 
 // ── Biometric ──
 function triggerBiometric(){
-  if(!window.PublicKeyCredential){fallbackToNothing();return;}
   var credId=localStorage.getItem(BIO_CRED_KEY);
-  if(!credId){fallbackToNothing();return;}
+  if(bioBusy||!window.PublicKeyCredential||!credId)return; // stays locked
+  bioBusy=true;
   var challenge=new Uint8Array(32);
   crypto.getRandomValues(challenge);
   navigator.credentials.get({publicKey:{
@@ -1510,21 +1520,9 @@ function triggerBiometric(){
     allowCredentials:[{id:base64ToBuffer(credId),type:'public-key'}],
     userVerification:'required',
     timeout:60000
-  }}).then(function(){
-    // success — hide lock
-  }).catch(function(){
-    // fallback to PIN if exists, else just open
-    if(getPIN()){
-      pinLockCurrent='';
-      el('pin-lock-screen').classList.add('on');
-      el('pin-lock-title').textContent='הזן קוד PIN';
-      el('pin-error').textContent='';
-      updatePINDots(el('pin-dots'),'');
-    }
-  });
+  }}).then(function(){bioBusy=false;unlock();}).catch(function(){bioBusy=false;});
 }
-
-function fallbackToNothing(){/* bio not supported, just unlock */}
+el('pin-bio-btn').addEventListener('click',triggerBiometric);
 
 function bufferToBase64(buf){
   return btoa(String.fromCharCode.apply(null,new Uint8Array(buf)));
@@ -1537,7 +1535,7 @@ function base64ToBuffer(b64){
 
 async function registerBiometric(){
   if(!window.PublicKeyCredential){
-    showToast('טביעת אצבע לא נתמכת בדפדפן זה');
+    showToast(lockTxt().bioNo,true);
     return false;
   }
   try{
@@ -1556,7 +1554,7 @@ async function registerBiometric(){
     localStorage.setItem(BIO_CRED_KEY,bufferToBase64(cred.rawId));
     return true;
   }catch(e){
-    showToast('לא ניתן להפעיל טביעת אצבע');
+    showToast(lockTxt().bioFail,true);
     return false;
   }
 }
@@ -1570,12 +1568,10 @@ el('pin-lock-screen').querySelectorAll('.pin-btn').forEach(function(btn){
     updatePINDots(el('pin-dots'),pinLockCurrent);
     if(pinLockCurrent.length===4){
       if(pinLockCurrent===getPIN()){
-        el('pin-lock-screen').classList.remove('on');
-        pinLockCurrent='';
-        el('pin-error').textContent='';
+        unlock();
       } else {
         el('pin-dots').classList.add('pin-shake');
-        el('pin-error').textContent='קוד שגוי, נסה שוב';
+        el('pin-error').textContent=lockTxt().wrong;
         setTimeout(function(){el('pin-dots').classList.remove('pin-shake');},400);
         pinLockCurrent='';
         updatePINDots(el('pin-dots'),'');
@@ -1584,32 +1580,28 @@ el('pin-lock-screen').querySelectorAll('.pin-btn').forEach(function(btn){
   });
 });
 
+function dropLock(){
+  localStorage.removeItem(PIN_KEY);localStorage.removeItem(BIO_CRED_KEY);localStorage.setItem(LOCK_TYPE_KEY,'none');
+  el('pin-lock-screen').classList.remove('on');updatePINStatus();
+}
 el('pin-forgot-btn').addEventListener('click',function(){
-  if(!currentUser){return;}
-  sb.auth.resetPasswordForEmail(currentUser.email,{redirectTo:window.location.href}).then(function(){
-    el('pin-error').textContent='';
-    el('pin-lock-title').textContent='נשלח מייל לאיפוס ✓';
-    el('pin-forgot-btn').style.display='none';
-    setTimeout(function(){
-      localStorage.removeItem(PIN_KEY);
-      localStorage.setItem(LOCK_TYPE_KEY,'none');
-      el('pin-lock-screen').classList.remove('on');
-      el('pin-lock-title').textContent='הזן קוד PIN';
-      el('pin-forgot-btn').style.display='';
-      updatePINStatus();
-    },3000);
-  }).catch(function(){el('pin-error').textContent='שגיאה בשליחת מייל';});
+  if(!confirm(lockTxt().ask))return;
+  var fail=function(){el('pin-error').textContent=lockTxt().outFail;};
+  sb.auth.signOut().then(function(res){
+    if(res&&res.error){fail();return;}
+    currentUser=null;userProfile=null;el('settings-panel').classList.remove('on');showLogin();dropLock();
+  }).catch(fail);
 });
 
 // ── Setup modal ──
 function showChooseStep(){
   el('pin-choose-step').style.display='flex';
   el('pin-entry-step').style.display='none';
-  el('pin-modal-title').textContent='נעילת פרטיות';
-  el('pin-modal-sub').textContent='בחר שיטת נעילה';
-  var t=getLockType();
+  el('pin-modal-title').textContent=t('pinModalTitle');
+  el('pin-modal-sub').textContent=t('pinChoose');
+  var ty=getLockType();
   document.querySelectorAll('.lock-choice-btn').forEach(function(b){b.style.borderColor='#2a2a4a';b.style.color='#aac';});
-  var activeId=t==='pin'?'choose-pin':t==='bio'?'choose-bio':'choose-none';
+  var activeId=ty==='pin'?'choose-pin':ty==='bio'?'choose-bio':'choose-none';
   var ab=el(activeId);
   if(ab){ab.style.borderColor='#7c6fff';ab.style.color='#eef';}
   el('pin-modal-disable').style.display=hasLock()?'':'none';
@@ -1632,7 +1624,7 @@ el('pin-modal-disable').addEventListener('click',function(){
   localStorage.removeItem(BIO_CRED_KEY);
   el('pin-modal').classList.remove('on');
   updatePINStatus();
-  showToast('הנעילה הוסרה');
+  showToast(lockTxt().removed);
 });
 
 el('choose-none').addEventListener('click',function(){
@@ -1641,13 +1633,13 @@ el('choose-none').addEventListener('click',function(){
   localStorage.removeItem(BIO_CRED_KEY);
   el('pin-modal').classList.remove('on');
   updatePINStatus();
-  showToast('הנעילה הוסרה');
+  showToast(lockTxt().removed);
 });
 
 el('choose-pin').addEventListener('click',function(){
   pinModalStep=0;pinModalFirst='';pinModalCurrent='';
-  el('pin-modal-title').textContent='הגדר קוד PIN';
-  el('pin-modal-sub').textContent='בחר קוד 4 ספרות';
+  el('pin-modal-title').textContent=t('pinSetNew');
+  el('pin-modal-sub').textContent=t('pinSetSub');
   el('pin-modal-error').textContent='';
   updatePINDots(el('pin-modal-dots'),'');
   el('pin-choose-step').style.display='none';
@@ -1661,7 +1653,7 @@ el('choose-bio').addEventListener('click',async function(){
     localStorage.setItem(LOCK_TYPE_KEY,'bio');
     el('pin-modal').classList.remove('on');
     updatePINStatus();
-    showToast('טביעת אצבע הופעלה ✓');
+    showToast(lockTxt().bioOn);
   }
 });
 
@@ -1675,8 +1667,8 @@ document.querySelectorAll('.pin-modal-btn').forEach(function(btn){
     if(pinModalCurrent.length===4){
       if(pinModalStep===0){
         pinModalFirst=pinModalCurrent;pinModalCurrent='';pinModalStep=1;
-        el('pin-modal-title').textContent='אמת קוד PIN';
-        el('pin-modal-sub').textContent='הקלד שוב לאישור';
+        el('pin-modal-title').textContent=t('pinConfirm');
+        el('pin-modal-sub').textContent=t('pinConfirmSub');
         updatePINDots(el('pin-modal-dots'),'');
       } else {
         if(pinModalCurrent===pinModalFirst){
@@ -1684,14 +1676,14 @@ document.querySelectorAll('.pin-modal-btn').forEach(function(btn){
           localStorage.setItem(LOCK_TYPE_KEY,'pin');
           el('pin-modal').classList.remove('on');
           updatePINStatus();
-          showToast('קוד PIN הופעל ✓');
+          showToast(lockTxt().pinOn);
         } else {
           el('pin-modal-dots').classList.add('pin-shake');
-          el('pin-modal-error').textContent='הקודים אינם תואמים, נסה שוב';
+          el('pin-modal-error').textContent=t('pinMismatch');
           setTimeout(function(){el('pin-modal-dots').classList.remove('pin-shake');},400);
           pinModalStep=0;pinModalFirst='';pinModalCurrent='';
-          el('pin-modal-title').textContent='הגדר קוד PIN';
-          el('pin-modal-sub').textContent='בחר קוד 4 ספרות';
+          el('pin-modal-title').textContent=t('pinSetNew');
+          el('pin-modal-sub').textContent=t('pinSetSub');
           updatePINDots(el('pin-modal-dots'),'');
         }
       }
@@ -6930,4 +6922,20 @@ function renderGallery_OLD_DISABLED(){
 #st-3{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%2712%27%20r%3D%274%27/%3E%3Cpath%20d%3D%27M12%202v3M12%2019v3M2%2012h3M19%2012h3M5%205l2%202M17%2017l2%202M5%2019l2-2M17%207l2-2%27/%3E%3C/svg%3E");--a:#0a8080;--b:#00d98a}
 #st-4{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2711%27%20cy%3D%2711%27%20r%3D%276%27/%3E%3Cpath%20d%3D%27M16%2016l4%204%27/%3E%3C/svg%3E");--a:#1a3a8a;--b:#667eea}
 #st-5{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M12%203l2.500%206%206.500.500-5%204.500%201.500%206.500-5.500-3.500-5.500%203.500L8%2014%203%209.500%209.500%209z%27/%3E%3C/svg%3E");--a:#8a1a5a;--b:#ec4899}
+/* Lock: soft shapes, own icons */
+#pin-lock-screen{z-index:100000!important;gap:18px!important;padding:16px;overflow-y:auto;text-align:center;justify-content:safe center!important}
+#pin-lock-face{filter:drop-shadow(0 10px 16px #0009)}
+.pin-dot{width:18px!important;height:18px!important;border-radius:46% 54% 50% 50%/52% 46% 54% 48%!important}
+.pin-btn{border:none!important;background:#15162f!important;border-radius:46% 54% 50% 50%/52% 46% 54% 48%!important;box-shadow:inset 0 2px 0 #ffffff1f,0 8px 18px #0007}
+.pin-btn:active{background:#2a2a5a!important}
+#pin-bio-btn{border:none;border-radius:999px;padding:14px 26px;font-size:15px;font-weight:700;color:#fff;background:linear-gradient(135deg,#7c6fff,#4a3fd0);box-shadow:inset 0 2px 0 #ffffff40;cursor:pointer}
+#pin-forgot-btn{padding:8px 12px;color:#88a!important}
+#pin-modal>div{border-radius:34px!important;background:#12132b!important;max-height:94vh;overflow-y:auto}
+#pin-modal-icon{display:none}
+#pin-modal .lock-choice-btn{border-radius:999px!important;padding:9px 12px!important;text-align:start}
+#pin-modal .lock-choice-btn>span:first-child{flex:none;width:40px;height:40px;font-size:0!important;border-radius:46% 54% 50% 50%/52% 46% 54% 48%;background:var(--ic) center/22px no-repeat,linear-gradient(135deg,var(--a),var(--b));box-shadow:inset 0 2px 0 #ffffff33}
+#pin-modal #pin-modal-disable{border-radius:999px!important}
+#choose-none{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%275%27%20y%3D%2711%27%20width%3D%2714%27%20height%3D%279%27%20rx%3D%273%27/%3E%3Cpath%20d%3D%27M8%2011V8a4%204%200%20017.500-2%27/%3E%3C/svg%3E");--a:#0a8080;--b:#00d98a}
+#choose-pin{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M7%207h.01M12%207h.01M17%207h.01M7%2012h.01M12%2012h.01M17%2012h.01M12%2017h.01%27%20stroke-width%3D%273%27/%3E%3C/svg%3E");--a:#6a2aaa;--b:#a855f7}
+#choose-bio{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M5%2011a7%207%200%200114%200v2M8.500%2018c.500-2%20.500-4%20.500-7a3%203%200%20016%200c0%204%200%206-1%209M12%2011c0%204-.500%207-2%2010M5%2015v1%27/%3E%3C/svg%3E");--a:#2a5aaa;--b:#00b4e6}
 </style>
